@@ -374,7 +374,8 @@ Read the prompts from the `prompts` field in the JSON:
 2. Use `name`, `title`, `author` and `url` from the JSON object
 3. Skip posts whose `content` is empty or only a few hundred characters of navigation text
 
-**Podcast (process third):** The `podcasts` array has at most 1 episode. If present:
+**Podcast (process third):** The `podcasts` array has at most 3 episodes (at most
+one per show, newest first). For each episode:
 1. Summarize its `transcript` using `prompts.summarize_podcast`
 2. Use `name`, `title`, and `url` from the JSON object — NOT from the transcript
 3. Check `transcriptSource`: when it is `show-notes`, follow the show-notes rules

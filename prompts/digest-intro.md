@@ -29,6 +29,7 @@ Then organize content in this order:
   (e.g. https://youtube.com/watch?v=Iu4gEnZFQz8)
 - NEVER link to the channel page. Always link to the specific video.
 - Include the exact episode title from the JSON `title` field in the heading
+- The feed carries at most 3 episodes (at most one per show) — list them newest first
 
 ### Tweet author formatting
 - Use the author's full name and role/company, not just their last name

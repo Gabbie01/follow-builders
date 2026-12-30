@@ -49,6 +49,11 @@ const TRANSCRIPT_TYPE_PRIORITY = [
   "text/plain",
   "application/json",
 ];
+// Each show contributes at most MAX_EPISODES_PER_PODCAST episode per run, and
+// only the newest MAX_TOTAL_EPISODES are kept overall. Episodes dropped by the
+// cap have their "seen" mark cleared so they come back on a later run.
+const MAX_EPISODES_PER_PODCAST = 1;
+const MAX_TOTAL_EPISODES = 3;
 const BLOG_LOOKBACK_HOURS = 72;
 const MAX_TWEETS_PER_USER = 3;
 const MAX_ARTICLES_PER_BLOG = 3;
@@ -59,6 +64,11 @@ const MAX_TOTAL_BLOG_POSTS = 15;
 const X_USER_LOOKUP_BATCH_SIZE = 5;
 const X_RETRY_STATUSES = new Set([500, 502, 503, 504]);
 const X_RETRY_ATTEMPTS = 3;
+// User: Read is billed per returned user, and a handle's numeric id never
+// changes, so handle -> { id, name, description } is cached in state-feed.json
+// and only re-looked-up once the entry is older than the TTL. This removes the
+// billed user lookups on most runs while still refreshing bios monthly.
+const X_USER_CACHE_TTL_HOURS = 24 * 30;
 
 // -- Papers + community constants -------------------------------------------
 
@@ -122,15 +132,16 @@ const STATE_PATH = join(SCRIPT_DIR, "..", "state-feed.json");
 
 async function loadState() {
   if (!existsSync(STATE_PATH)) {
-    return { seenTweets: {}, seenVideos: {}, seenArticles: {} };
+    return { seenTweets: {}, seenVideos: {}, seenArticles: {}, xUsers: {} };
   }
   try {
     const state = JSON.parse(await readFile(STATE_PATH, "utf-8"));
-    // Ensure seenArticles exists for older state files
+    // Ensure the newer keys exist for older state files
     if (!state.seenArticles) state.seenArticles = {};
+    if (!state.xUsers) state.xUsers = {};
     return state;
   } catch {
-    return { seenTweets: {}, seenVideos: {}, seenArticles: {} };
+    return { seenTweets: {}, seenVideos: {}, seenArticles: {}, xUsers: {} };
   }
 }
 
@@ -145,6 +156,13 @@ async function saveState(state) {
   }
   for (const [id, ts] of Object.entries(state.seenArticles || {})) {
     if (ts < cutoff) delete state.seenArticles[id];
+  }
+  // Drop cached X user ids past their TTL; they are simply looked up again
+  const userCutoff = Date.now() - X_USER_CACHE_TTL_HOURS * 60 * 60 * 1000;
+  for (const [handle, entry] of Object.entries(state.xUsers || {})) {
+    if (!entry || !entry.id || !entry.cachedAt || entry.cachedAt < userCutoff) {
+      delete state.xUsers[handle];
+    }
   }
   await writeFile(STATE_PATH, JSON.stringify(state, null, 2));
 }
@@ -658,108 +676,122 @@ async function fetchPodcastContent(podcasts, apiKey, state, errors) {
   );
 
   // Step 2: Filter by lookback window, sort newest first
+  const byNewestFirst = (a, b) => {
+    // Newest first; dateless ones go to the end
+    if (a.publishedAt && b.publishedAt)
+      return new Date(b.publishedAt) - new Date(a.publishedAt);
+    if (a.publishedAt) return -1;
+    if (b.publishedAt) return 1;
+    return 0;
+  };
+
   const withinWindow = allCandidates
     .filter((v) => !v.publishedAt || new Date(v.publishedAt) >= cutoff)
-    .sort((a, b) => {
-      // Newest first; dateless ones go to the end
-      if (a.publishedAt && b.publishedAt)
-        return new Date(b.publishedAt) - new Date(a.publishedAt);
-      if (a.publishedAt) return -1;
-      if (b.publishedAt) return 1;
-      return 0;
-    });
+    .sort(byNewestFirst);
 
   console.error(`  Within window: ${withinWindow.length} episode(s)`);
   for (const v of withinWindow) {
     console.error(`    - "${v.title}" published=${v.publishedAt || "unknown"}`);
   }
 
-  // Step 3: Try each candidate until we get usable content. Sources, in order:
-  // pod2txt (only when POD2TXT_API_KEY is set), the episode's own
-  // <podcast:transcript> from the RSS feed (keyless), then the show notes.
-  for (const selected of withinWindow) {
-    console.error(`    Fetching content for "${selected.title}"...`);
+  // Step 3: Every show contributes at most MAX_EPISODES_PER_PODCAST episode:
+  // walk that show's candidates newest-first and keep the first one with usable
+  // content. Sources, in order: pod2txt (only when POD2TXT_API_KEY is set), the
+  // episode's own <podcast:transcript> from the RSS feed (keyless), then the
+  // show notes.
+  const picked = [];
 
-    let result = null;
-    let transcriptSource = null;
+  for (const podcast of podcasts) {
+    const candidates = withinWindow.filter((v) => v.podcast === podcast);
+    if (candidates.length === 0) continue;
 
-    if (apiKey) {
-      result = await fetchPod2txtTranscript(
-        selected.podcast.rssUrl,
-        selected.guid,
-        apiKey,
+    let added = 0;
+    for (const selected of candidates) {
+      console.error(
+        `    Fetching content for "${selected.title}" (${podcast.name})...`,
       );
-      if (result.transcript) transcriptSource = "pod2txt";
-    }
 
-    if (!result || !result.transcript) {
-      const rssResult = await fetchRssTranscript(selected);
-      if (rssResult.transcript) {
-        result = rssResult;
-        transcriptSource = "rss-transcript";
-      } else if (selected.description) {
-        const notes = htmlToText(selected.description).slice(
-          0,
-          MAX_SHOW_NOTES_CHARS,
+      let result = null;
+      let transcriptSource = null;
+
+      if (apiKey) {
+        result = await fetchPod2txtTranscript(
+          selected.podcast.rssUrl,
+          selected.guid,
+          apiKey,
         );
-        if (notes.length >= 200) {
-          result = { transcript: notes };
-          transcriptSource = "show-notes";
+        if (result.transcript) transcriptSource = "pod2txt";
+      }
+
+      if (!result || !result.transcript) {
+        const rssResult = await fetchRssTranscript(selected);
+        if (rssResult.transcript) {
+          result = rssResult;
+          transcriptSource = "rss-transcript";
+        } else if (selected.description) {
+          const notes = htmlToText(selected.description).slice(
+            0,
+            MAX_SHOW_NOTES_CHARS,
+          );
+          if (notes.length >= 200) {
+            result = { transcript: notes };
+            transcriptSource = "show-notes";
+          } else {
+            result = {
+              error: `${rssResult.error}; show notes too short (${notes.length} chars)`,
+            };
+          }
         } else {
           result = {
-            error: `${rssResult.error}; show notes too short (${notes.length} chars)`,
+            error: rssResult.error || "no transcript and no show notes",
           };
         }
-      } else {
-        result = {
-          error: rssResult.error || "no transcript and no show notes",
-        };
       }
-    }
 
-    // Mark as seen regardless so we don't retry failed episodes daily
-    state.seenVideos[selected.guid] = Date.now();
+      // Mark as seen regardless so we don't retry failed episodes daily
+      state.seenVideos[selected.guid] = Date.now();
 
-    if (result.error) {
+      if (result.error) {
+        console.error(
+          `    Content error: ${result.error} — trying next candidate`,
+        );
+        errors.push(
+          `Podcast: Content error for "${selected.title}": ${result.error}`,
+        );
+        continue;
+      }
+
+      if (!result.transcript) {
+        console.error(
+          `    Empty content for "${selected.title}" — trying next candidate`,
+        );
+        continue;
+      }
+
       console.error(
-        `    Content error: ${result.error} — skipping to next candidate`,
+        `    Selected: "${selected.title}" (${transcriptSource}, ${result.transcript.length} chars)`,
       );
-      errors.push(
-        `Podcast: Content error for "${selected.title}": ${result.error}`,
+
+      // Prefer the exact YouTube video URL; otherwise use the episode's own page
+      // from the RSS feed. The channel URL is a last resort — the digest must
+      // never link to a channel page.
+      const youtubeUrl = await findYouTubeEpisodeUrl(
+        selected.podcast.url,
+        selected.title,
       );
-      continue;
-    }
+      if (youtubeUrl) {
+        console.error(`    Matched YouTube episode URL: ${youtubeUrl}`);
+      } else if (selected.link) {
+        console.error(
+          `    No YouTube match — using episode link: ${selected.link}`,
+        );
+      } else {
+        console.error(
+          `    No YouTube match and no episode link — using channel URL`,
+        );
+      }
 
-    if (!result.transcript) {
-      console.error(
-        `    Empty content for "${selected.title}" — skipping to next candidate`,
-      );
-      continue;
-    }
-
-    console.error(
-      `    Selected: "${selected.title}" (${transcriptSource}, ${result.transcript.length} chars)`,
-    );
-
-    // Prefer the exact YouTube video URL; otherwise use the episode's own page
-    // from the RSS feed. The channel URL is a last resort — the digest must
-    // never link to a channel page.
-    const youtubeUrl = await findYouTubeEpisodeUrl(
-      selected.podcast.url,
-      selected.title,
-    );
-    if (youtubeUrl) {
-      console.error(`    Matched YouTube episode URL: ${youtubeUrl}`);
-    } else if (selected.link) {
-      console.error(`    No YouTube match — using episode link: ${selected.link}`);
-    } else {
-      console.error(
-        `    No YouTube match and no episode link — using channel URL`,
-      );
-    }
-
-    return [
-      {
+      picked.push({
         source: "podcast",
         name: selected.podcast.name,
         title: selected.title,
@@ -768,12 +800,38 @@ async function fetchPodcastContent(podcasts, apiKey, state, errors) {
         publishedAt: selected.publishedAt,
         transcript: result.transcript,
         transcriptSource,
-      },
-    ];
+      });
+
+      added += 1;
+      if (added >= MAX_EPISODES_PER_PODCAST) break;
+    }
   }
 
-  console.error(`    No candidates had usable content`);
-  return [];
+  if (picked.length === 0) {
+    console.error(`    No candidates had usable content`);
+    return [];
+  }
+
+  // Keep only the newest MAX_TOTAL_EPISODES overall. Dropped episodes get their
+  // "seen" mark cleared so they can still show up on a later run.
+  let episodes = picked;
+  if (picked.length > MAX_TOTAL_EPISODES) {
+    const sorted = [...picked].sort(byNewestFirst);
+    episodes = sorted.slice(0, MAX_TOTAL_EPISODES);
+    const keptGuids = new Set(episodes.map((e) => e.guid));
+    for (const episode of picked) {
+      if (keptGuids.has(episode.guid)) continue;
+      delete state.seenVideos[episode.guid];
+      console.error(
+        `  Dropped "${episode.title}" (over MAX_TOTAL_EPISODES=${MAX_TOTAL_EPISODES}) — will return on a later run`,
+      );
+    }
+  }
+
+  console.error(
+    `  Selected ${episodes.length} episode(s) from ${new Set(episodes.map((e) => e.name)).size} show(s)`,
+  );
+  return episodes;
 }
 
 // -- X/Twitter Fetching (Official API v2) ------------------------------------
@@ -803,13 +861,36 @@ async function fetchXContent(xAccounts, bearerToken, state, errors) {
   const results = [];
   const cutoff = new Date(Date.now() - TWEET_LOOKBACK_HOURS * 60 * 60 * 1000);
 
-  // Batch lookup user IDs. Smaller batches make one flaky X response less likely
-  // to wipe out the whole feed.
+  // Resolve handles to numeric user ids. User: Read is billed per returned
+  // user, so known handles come from the cache in state-feed.json and only
+  // missing or expired ones are looked up (batched, so one flaky response
+  // cannot wipe out the whole feed).
   const handles = xAccounts.map((a) => a.handle);
-  let userMap = {};
+  const userCache = state.xUsers || (state.xUsers = {});
+  const cacheCutoff = Date.now() - X_USER_CACHE_TTL_HOURS * 60 * 60 * 1000;
+  const userMap = {};
+  const toLookup = [];
 
-  for (let i = 0; i < handles.length; i += X_USER_LOOKUP_BATCH_SIZE) {
-    const batch = handles.slice(i, i + X_USER_LOOKUP_BATCH_SIZE);
+  for (const handle of handles) {
+    const key = handle.toLowerCase();
+    const cached = userCache[key];
+    if (cached && cached.id && (cached.cachedAt || 0) > cacheCutoff) {
+      userMap[key] = {
+        id: cached.id,
+        name: cached.name,
+        description: cached.description || "",
+      };
+    } else {
+      toLookup.push(handle);
+    }
+  }
+
+  console.error(
+    `  User ids: ${handles.length - toLookup.length} from cache, ${toLookup.length} to look up`,
+  );
+
+  for (let i = 0; i < toLookup.length; i += X_USER_LOOKUP_BATCH_SIZE) {
+    const batch = toLookup.slice(i, i + X_USER_LOOKUP_BATCH_SIZE);
     try {
       const res = await fetchXWithRetry(
         `${X_API_BASE}/users/by?usernames=${batch.join(",")}&user.fields=name,description`,
@@ -825,11 +906,14 @@ async function fetchXContent(xAccounts, bearerToken, state, errors) {
 
       const data = await res.json();
       for (const user of data.data || []) {
-        userMap[user.username.toLowerCase()] = {
+        const key = user.username.toLowerCase();
+        const entry = {
           id: user.id,
           name: user.name,
           description: user.description || "",
         };
+        userMap[key] = entry;
+        userCache[key] = { ...entry, cachedAt: Date.now() };
       }
       if (data.errors) {
         for (const err of data.errors) {
@@ -860,6 +944,14 @@ async function fetchXContent(xAccounts, bearerToken, state, errors) {
         if (res.status === 429) {
           errors.push(`X API: Rate limited, skipping remaining accounts`);
           break;
+        }
+        if (res.status === 404) {
+          // A cached id that no longer resolves (deleted account) is dropped so
+          // the next run resolves the handle again.
+          delete userCache[account.handle.toLowerCase()];
+          console.error(
+            `  Invalidated cached user id for @${account.handle} (HTTP 404)`,
+          );
         }
         errors.push(
           `X API: Failed to fetch tweets for @${account.handle}: HTTP ${res.status}`,
@@ -2047,6 +2139,10 @@ async function main() {
     }
 
     if (xContent.length === 0 && xErrors.length > 0) {
+      // Persist state first: no new tweets were collected on this path, but a
+      // stale cached user id may have been invalidated and must not be retried
+      // forever.
+      await saveState(state);
       throw new Error(
         `X feed failed: 0 builders returned and ${xErrors.length} X API error(s) occurred`,
       );
