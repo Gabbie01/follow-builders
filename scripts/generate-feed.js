@@ -4,15 +4,20 @@
 // Follow Builders — Central Feed Generator
 // ============================================================================
 // Runs on GitHub Actions (daily at 6am UTC) to fetch content and publish
-// feed-x.json, feed-podcasts.json, feed-blogs.json, and feed-extra.json
-// (feed-extra.json holds the papers + community sections).
+// feed-x.json, feed-blogs.json, and feed-extra.json (feed-extra.json holds
+// the papers + community sections).
+// NOTE: the podcast stage is currently DISABLED (commented out in main()), so
+// feed-podcasts.json is no longer refreshed and POD2TXT_API_KEY is not
+// required. Search for "PODCASTS DISABLED" to restore it.
 //
 // Deduplication: tracks previously seen tweet IDs, episode GUIDs, and article
 // URLs in state-feed.json so content is never repeated across runs.
 //
-// Usage: node generate-feed.js [--tweets-only | --podcasts-only | --blogs-only
-//                              | --papers-only | --community-only | --extra-only]
-// Env vars needed: X_BEARER_TOKEN, POD2TXT_API_KEY
+// Usage: node generate-feed.js [--tweets-only | --blogs-only | --papers-only
+//                              | --community-only | --extra-only]
+//                              (--podcasts-only is a no-op while disabled)
+// Env vars needed: X_BEARER_TOKEN
+// Env vars not needed while podcasts are disabled: POD2TXT_API_KEY
 // Env vars optional: GITHUB_TOKEN (raises the GitHub API rate limit for the
 //                    release feed; unauthenticated requests also work)
 // ============================================================================
@@ -1785,18 +1790,24 @@ async function main() {
     communityOnly ||
     extraOnly;
   const runTweets = tweetsOnly || !anyOnly;
-  const runPodcasts = podcastsOnly || !anyOnly;
+  // PODCASTS DISABLED: podcast fetching is turned off, so a run no longer needs
+  // POD2TXT_API_KEY and feed-podcasts.json is left untouched.
+  // To restore: set this back to `podcastsOnly || !anyOnly` and uncomment the
+  // "Fetch podcasts" block further down in main().
+  const runPodcasts = false;
   const runBlogs = blogsOnly || !anyOnly;
   const runPapers = papersOnly || extraOnly || !anyOnly;
   const runCommunity = communityOnly || extraOnly || !anyOnly;
 
   const xBearerToken = process.env.X_BEARER_TOKEN;
-  const pod2txtKey = process.env.POD2TXT_API_KEY;
+  // PODCASTS DISABLED: the pod2txt key is no longer read.
+  // const pod2txtKey = process.env.POD2TXT_API_KEY;
 
-  if (runPodcasts && !pod2txtKey) {
-    console.error("POD2TXT_API_KEY not set");
-    process.exit(1);
-  }
+  // PODCASTS DISABLED: this gate is commented out together with the stage.
+  // if (runPodcasts && !pod2txtKey) {
+  //   console.error("POD2TXT_API_KEY not set");
+  //   process.exit(1);
+  // }
   if (runTweets && !xBearerToken) {
     console.error("X_BEARER_TOKEN not set");
     process.exit(1);
@@ -1850,32 +1861,35 @@ async function main() {
   }
 
   // Fetch podcasts
-  if (runPodcasts) {
-    console.error("Fetching podcast content (RSS + pod2txt)...");
-    const podcasts = await fetchPodcastContent(
-      sources.podcasts,
-      pod2txtKey,
-      state,
-      errors,
-    );
-    console.error(`  Found ${podcasts.length} new episodes`);
-
-    const podcastFeed = {
-      generatedAt: new Date().toISOString(),
-      lookbackHours: PODCAST_LOOKBACK_HOURS,
-      podcasts,
-      stats: { podcastEpisodes: podcasts.length },
-      errors:
-        errors.filter((e) => e.startsWith("Podcast")).length > 0
-          ? errors.filter((e) => e.startsWith("Podcast"))
-          : undefined,
-    };
-    await writeFile(
-      join(SCRIPT_DIR, "..", "feed-podcasts.json"),
-      JSON.stringify(podcastFeed, null, 2),
-    );
-    console.error(`  feed-podcasts.json: ${podcasts.length} episodes`);
-  }
+  // PODCASTS DISABLED (2026-12-30): the whole stage is commented out so a run
+  // only needs X_BEARER_TOKEN. Restore by uncommenting this block, the
+  // `runPodcasts` line and the POD2TXT_API_KEY gate above.
+  // if (runPodcasts) {
+  //   console.error("Fetching podcast content (RSS + pod2txt)...");
+  //   const podcasts = await fetchPodcastContent(
+  //     sources.podcasts,
+  //     pod2txtKey,
+  //     state,
+  //     errors,
+  //   );
+  //   console.error(`  Found ${podcasts.length} new episodes`);
+  //
+  //   const podcastFeed = {
+  //     generatedAt: new Date().toISOString(),
+  //     lookbackHours: PODCAST_LOOKBACK_HOURS,
+  //     podcasts,
+  //     stats: { podcastEpisodes: podcasts.length },
+  //     errors:
+  //       errors.filter((e) => e.startsWith("Podcast")).length > 0
+  //         ? errors.filter((e) => e.startsWith("Podcast"))
+  //         : undefined,
+  //   };
+  //   await writeFile(
+  //     join(SCRIPT_DIR, "..", "feed-podcasts.json"),
+  //     JSON.stringify(podcastFeed, null, 2),
+  //   );
+  //   console.error(`  feed-podcasts.json: ${podcasts.length} episodes`);
+  // }
 
   // Fetch blog posts
   if (runBlogs && sources.blogs && sources.blogs.length > 0) {
