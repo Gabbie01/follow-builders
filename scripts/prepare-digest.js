@@ -4,7 +4,7 @@
 // Follow Builders — Prepare Digest
 // ============================================================================
 // Gathers everything the LLM needs to produce a digest:
-// - Fetches the central feeds (tweets + podcasts)
+// - Fetches the central feeds (tweets + podcasts + blogs + papers/community)
 // - Fetches the latest prompts from GitHub
 // - Reads the user's config (language, delivery method)
 // - Outputs a single JSON blob to stdout
@@ -29,12 +29,15 @@ const CONFIG_PATH = join(USER_DIR, 'config.json');
 const FEED_X_URL = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/feed-x.json';
 const FEED_PODCASTS_URL = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/feed-podcasts.json';
 const FEED_BLOGS_URL = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/feed-blogs.json';
+const FEED_EXTRA_URL = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/feed-extra.json';
 
 const PROMPTS_BASE = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/prompts';
 const PROMPT_FILES = [
   'summarize-podcast.md',
   'summarize-tweets.md',
   'summarize-blogs.md',
+  'summarize-papers.md',
+  'summarize-community.md',
   'digest-intro.md',
   'translate.md'
 ];
@@ -45,6 +48,18 @@ async function fetchJSON(url) {
   const res = await fetch(url);
   if (!res.ok) return null;
   return res.json();
+}
+
+// Same as fetchJSON but keeps the HTTP status, so a feed that simply is not
+// published yet (404) can be reported as a note instead of an error.
+async function fetchJSONWithStatus(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return { data: null, status: res.status };
+    return { data: await res.json(), status: res.status };
+  } catch (err) {
+    return { data: null, status: 0, networkError: err.message };
+  }
 }
 
 async function fetchText(url) {
@@ -72,16 +87,30 @@ async function main() {
     }
   }
 
-  // 2. Fetch all three feeds
-  const [feedX, feedPodcasts, feedBlogs] = await Promise.all([
+  // 2. Fetch all four feeds
+  const [feedX, feedPodcasts, feedBlogs, extra] = await Promise.all([
     fetchJSON(FEED_X_URL),
     fetchJSON(FEED_PODCASTS_URL),
-    fetchJSON(FEED_BLOGS_URL)
+    fetchJSON(FEED_BLOGS_URL),
+    fetchJSONWithStatus(FEED_EXTRA_URL)
   ]);
+  const feedExtra = extra.data;
+  const notes = [];
 
   if (!feedX) errors.push('Could not fetch tweet feed');
   if (!feedPodcasts) errors.push('Could not fetch podcast feed');
   if (!feedBlogs) errors.push('Could not fetch blog feed');
+  if (!feedExtra) {
+    if (extra.status === 404) {
+      notes.push(
+        'Papers/community feed (feed-extra.json) is not published on the central repo yet — skip the PAPERS and COMMUNITY sections.'
+      );
+    } else {
+      errors.push(
+        `Could not fetch papers/community feed (HTTP ${extra.status || 'network error'})`
+      );
+    }
+  }
   if (feedX?.errors?.length) {
     errors.push(
       ...feedX.errors.map((error) => `Tweet feed problem: ${error}`)
@@ -95,6 +124,11 @@ async function main() {
   if (feedBlogs?.errors?.length) {
     errors.push(
       ...feedBlogs.errors.map((error) => `Blog feed problem: ${error}`)
+    );
+  }
+  if (feedExtra?.errors?.length) {
+    errors.push(
+      ...feedExtra.errors.map((error) => `Papers/community feed problem: ${error}`)
     );
   }
 
@@ -151,6 +185,8 @@ async function main() {
     podcasts: feedPodcasts?.podcasts || [],
     x: feedX?.x || [],
     blogs: feedBlogs?.blogs || [],
+    papers: feedExtra?.papers || [],
+    community: feedExtra?.community || [],
 
     // Stats for the LLM to reference
     stats: {
@@ -158,11 +194,21 @@ async function main() {
       xBuilders: feedX?.x?.length || 0,
       totalTweets: (feedX?.x || []).reduce((sum, a) => sum + a.tweets.length, 0),
       blogPosts: feedBlogs?.blogs?.length || 0,
-      feedGeneratedAt: feedX?.generatedAt || feedPodcasts?.generatedAt || feedBlogs?.generatedAt || null
+      papers: feedExtra?.papers?.length || 0,
+      communityItems: feedExtra?.community?.length || 0,
+      feedGeneratedAt:
+        feedX?.generatedAt ||
+        feedPodcasts?.generatedAt ||
+        feedBlogs?.generatedAt ||
+        feedExtra?.generatedAt ||
+        null
     },
 
     // Prompts — the LLM reads these and follows the instructions
     prompts,
+
+    // Informational notes (not failures)
+    notes: notes.length > 0 ? notes : undefined,
 
     // Non-fatal errors
     errors: errors.length > 0 ? errors : undefined

@@ -1,6 +1,6 @@
 ---
 name: follow-builders
-description: AI builders digest — monitors top AI builders on X and YouTube podcasts, remixes their content into digestible summaries. Use when the user wants AI industry insights, builder updates, or invokes /ai. No API keys or dependencies required — all content is fetched from a central feed.
+description: AI builders digest — monitors top AI builders on X, official AI lab blogs, YouTube podcasts, new arXiv/Hugging Face papers and community signals (Hacker News, GitHub releases), remixes their content into digestible summaries. Use when the user wants AI industry insights, builder updates, or invokes /ai. No API keys or dependencies required — all content is fetched from a central feed.
 ---
 
 # Follow Builders, Not Influencers
@@ -12,8 +12,9 @@ digestible summaries of what they're saying.
 Philosophy: follow builders with original opinions, not influencers who regurgitate.
 
 **No API keys or environment variables are required from users.** All content
-(X/Twitter posts and YouTube transcripts) is fetched centrally and served via
-a public feed. Users only need API keys if they choose Telegram or email delivery.
+(X/Twitter posts, official blog posts, YouTube transcripts, new papers and community
+signals) is fetched centrally and served via a public feed. Users only need API keys
+if they choose Telegram or email delivery.
 
 ## Detecting Platform
 
@@ -325,8 +326,13 @@ The script outputs a single JSON blob with everything you need:
 - `config` — user's language and delivery preferences
 - `podcasts` — podcast episodes with full transcripts
 - `x` — builders with their recent tweets (text, URLs, bios)
+- `blogs` — official blog posts with extracted article text
+- `papers` — new papers (arXiv categories + Hugging Face Daily Papers) with abstracts
+- `community` — Hacker News AI stories (`type: "hackernews"`, no article body) and
+  GitHub releases (`type: "github-release"`, release notes in `content`)
 - `prompts` — the remix instructions to follow
-- `stats` — counts of episodes and tweets
+- `stats` — counts of episodes, tweets, blog posts, papers and community items
+- `notes` — informational messages (e.g. the papers/community feed is not published yet)
 - `errors` — non-fatal issues (IGNORE these)
 
 If the script fails entirely (no JSON output), tell the user to check their
@@ -334,8 +340,13 @@ internet connection. Otherwise, use whatever content is in the JSON.
 
 ### Step 3: Check for content
 
-If `stats.podcastEpisodes` is 0 AND `stats.xBuilders` is 0, tell the user:
+If `stats.podcastEpisodes`, `stats.xBuilders`, `stats.blogPosts`, `stats.papers` AND
+`stats.communityItems` are all 0, tell the user:
 "No new updates from your builders today. Check back tomorrow!" Then stop.
+
+If only some sections are empty, that is normal — just skip those sections.
+If `notes` says the papers/community feed is not published yet, skip the PAPERS and
+COMMUNITY sections without mentioning them.
 
 ### Step 4: Remix content
 
@@ -346,6 +357,9 @@ Read the prompts from the `prompts` field in the JSON:
 - `prompts.digest_intro` — overall framing rules
 - `prompts.summarize_podcast` — how to remix podcast transcripts
 - `prompts.summarize_tweets` — how to remix tweets
+- `prompts.summarize_blogs` — how to remix blog posts
+- `prompts.summarize_papers` — how to remix paper abstracts
+- `prompts.summarize_community` — how to remix Hacker News items and GitHub releases
 - `prompts.translate` — how to translate to Chinese
 
 **Tweets (process first):** The `x` array has builders with tweets. Process one at a time:
@@ -353,9 +367,25 @@ Read the prompts from the `prompts` field in the JSON:
 2. Summarize their `tweets` using `prompts.summarize_tweets`
 3. Every tweet MUST include its `url` from the JSON
 
-**Podcast (process second):** The `podcasts` array has at most 1 episode. If present:
+**Blogs (process second):** The `blogs` array has official blog posts:
+1. Summarize each post's `content` using `prompts.summarize_blogs`
+2. Use `name`, `title`, `author` and `url` from the JSON object
+3. Skip posts whose `content` is empty or only a few hundred characters of navigation text
+
+**Podcast (process third):** The `podcasts` array has at most 1 episode. If present:
 1. Summarize its `transcript` using `prompts.summarize_podcast`
 2. Use `name`, `title`, and `url` from the JSON object — NOT from the transcript
+
+**Papers (process fourth):** The `papers` array has at most 10 papers:
+1. Summarize each abstract (`content`) using `prompts.summarize_papers`
+2. Use `name` (source), `title`, `authors` and `url` from the JSON
+3. Never infer anything beyond the abstract
+
+**Community (process fifth):** The `community` array has at most 10 items:
+1. `type: "hackernews"` — one line each: `title`, `points`, `numComments`, `url` + `hnUrl`.
+   There is NO article body; never describe the linked article.
+2. `type: "github-release"` — summarize `content` (release notes) with
+   `prompts.summarize_community`, using `repo`, `tag`, `title` and `url`
 
 Assemble the digest following `prompts.digest_intro`.
 
@@ -444,7 +474,8 @@ cp ${CLAUDE_SKILL_DIR}/prompts/<filename>.md ~/.follow-builders/prompts/<filenam
 
 Then edit `~/.follow-builders/prompts/<filename>.md` with the user's requested changes.
 
-- "Make summaries shorter/longer" → Edit `summarize-podcast.md` or `summarize-tweets.md`
+- "Make summaries shorter/longer" → Edit `summarize-podcast.md`, `summarize-tweets.md`,
+  `summarize-blogs.md`, `summarize-papers.md` or `summarize-community.md`
 - "Focus more on [X]" → Edit the relevant prompt file
 - "Change the tone to [X]" → Edit the relevant prompt file
 - "Reset to default" → Delete the file from `~/.follow-builders/prompts/`

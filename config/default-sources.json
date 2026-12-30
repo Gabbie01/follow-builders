@@ -41,38 +41,269 @@
     },
     {
       "name": "Claude Blog",
-      "type": "scrape",
+      "type": "rss",
       "indexUrl": "https://claude.com/blog",
       "articleBaseUrl": "https://claude.com/blog/",
+      "fetchMethod": "http",
+      "feedUrl": "https://claude.com/blog/rss.xml",
+      "note": "claude.com/blog 索引页为客户端渲染（原始 HTML 内几乎无文章链接），改用官方 RSS 源；正文抓 /resources/articles/<slug> 页面。"
+    },
+    {
+      "name": "Google DeepMind",
+      "type": "rss",
+      "indexUrl": "https://deepmind.google/blog/",
+      "feedUrl": "https://deepmind.google/blog/rss.xml",
+      "fetchMethod": "http"
+    },
+    {
+      "name": "Hugging Face",
+      "type": "rss",
+      "indexUrl": "https://huggingface.co/blog",
+      "feedUrl": "https://huggingface.co/blog/feed.xml",
+      "fetchMethod": "http"
+    },
+    {
+      "name": "OpenAI News (中文)",
+      "type": "rss",
+      "indexUrl": "https://openai.com/zh-Hans-CN/news/",
+      "feedUrl": "https://openai.com/zh-Hans-CN/news/rss.xml",
+      "fetchMethod": "http"
+    },
+    {
+      "name": "Meta AI (Engineering)",
+      "type": "rss",
+      "indexUrl": "https://ai.meta.com/blog/",
+      "feedUrl": "https://engineering.fb.com/category/ai-research/feed/",
+      "note": "ai.meta.com/blog 的索引页是 JS 渲染的 Facebook 页面（browser UA 返回 400、HTML 内无 /blog/ 链接、robots 禁止自动采集），无法抓取；此处改用 Meta Engineering 的 AI Research 分类 RSS，含全文。",
+      "fetchMethod": "http"
+    },
+    {
+      "name": "Google AI Blog",
+      "type": "rss",
+      "indexUrl": "https://blog.google/technology/ai/",
+      "feedUrl": "https://blog.google/technology/ai/rss/",
+      "fetchMethod": "http"
+    },
+    {
+      "name": "Microsoft Research",
+      "type": "rss",
+      "indexUrl": "https://www.microsoft.com/en-us/research/",
+      "feedUrl": "https://www.microsoft.com/en-us/research/feed/",
+      "keywordFilter": "ai",
+      "lookbackHours": 168,
+      "note": "微软研究院全站 RSS（跨学科），用 keywordFilter: \"ai\" 只保留 AI 相关条目。更新慢（常为周更或更久），故回看 7 天；lookbackHours 不要超过 168h，否则会与 state 的 7 天去重窗口重叠而重复上报。",
+      "fetchMethod": "http"
+    },
+    {
+      "name": "NVIDIA Blog",
+      "type": "rss",
+      "indexUrl": "https://blogs.nvidia.com/",
+      "feedUrl": "https://blogs.nvidia.com/feed/",
+      "keywordFilter": "ai",
+      "lookbackHours": 168,
+      "note": "NVIDIA 官方博客全站 RSS（含游戏/汽车等），用 keywordFilter 只保留 AI 相关条目。更新慢，回看 7 天（上限 168h，见 Microsoft Research 说明）。",
+      "fetchMethod": "http"
+    },
+    {
+      "name": "NVIDIA Developer Blog",
+      "type": "rss",
+      "indexUrl": "https://developer.nvidia.com/blog/",
+      "feedUrl": "https://developer.nvidia.com/blog/feed/",
+      "keywordFilter": "ai",
+      "lookbackHours": 168,
+      "note": "Atom 格式（<feed>/<entry>），由 parseAtomIndex 解析。更新慢，回看 7 天（上限 168h）。",
+      "fetchMethod": "http"
+    },
+    {
+      "name": "BAIR (Berkeley AI Research)",
+      "type": "rss",
+      "indexUrl": "https://bair.berkeley.edu/blog/",
+      "feedUrl": "https://bair.berkeley.edu/blog/feed.xml",
+      "lookbackHours": 168,
+      "note": "伯克利 BAIR 博客，更新很慢（常为月更），回看 7 天（上限 168h）。",
+      "fetchMethod": "http"
+    },
+    {
+      "name": "MIT News (AI)",
+      "type": "rss",
+      "indexUrl": "https://news.mit.edu/topic/artificial-intelligence2",
+      "feedUrl": "https://news.mit.edu/rss/topic/artificial-intelligence2",
+      "lookbackHours": 168,
+      "note": "MIT News 的 AI 主题 RSS（含全文），更新较慢，回看 7 天（上限 168h）。",
       "fetchMethod": "http"
     }
   ],
+  "papers": [
+    {
+      "name": "arXiv cs.AI",
+      "type": "arxiv",
+      "category": "cs.AI",
+      "maxItems": 5,
+      "note": "arXiv 官方 API（export.arxiv.org/api/query），按 submittedDate 倒序取最新；ToU 允许抓取并分享元数据+摘要，限每 3 秒 1 次请求，故只存元数据与摘要、不存 PDF。"
+    },
+    {
+      "name": "arXiv cs.CL",
+      "type": "arxiv",
+      "category": "cs.CL",
+      "maxItems": 5
+    },
+    {
+      "name": "arXiv cs.LG",
+      "type": "arxiv",
+      "category": "cs.LG",
+      "maxItems": 5
+    },
+    {
+      "name": "Hugging Face Daily Papers",
+      "type": "hf-daily-papers",
+      "apiUrl": "https://huggingface.co/api/daily_papers",
+      "fetchLimit": 30,
+      "maxItems": 5,
+      "note": "HF 每日论文榜；API 不排序，客户端按 upvotes 降序取前 N。"
+    }
+  ],
+  "community": [
+    {
+      "name": "Hacker News (AI)",
+      "type": "hackernews",
+      "apiUrl": "https://hn.algolia.com/api/v1/search_by_date",
+      "query": "AI",
+      "minPoints": 100,
+      "fetchLimit": 30,
+      "maxItems": 5,
+      "note": "只保留带外链且标题命中 AI 关键词的 story；不抓第三方正文（付费墙/403/无法逐站核对 robots），digest 中以「热门讨论」列出标题+分数+链接。"
+    },
+    {
+      "name": "GitHub Releases",
+      "type": "github-releases",
+      "repos": [
+        "vllm-project/vllm",
+        { "repo": "ggml-org/llama.cpp", "includePrerelease": true },
+        "huggingface/transformers",
+        "ollama/ollama",
+        "openai/openai-python",
+        "anthropics/anthropic-sdk-python"
+      ],
+      "perPage": 5,
+      "maxItemsPerRepo": 1,
+      "maxItems": 5,
+      "lookbackHours": 144,
+      "includePrerelease": false,
+      "note": "走 GitHub REST API（github.com/robots.txt 禁止抓 /*.atom$）；正文为 release notes，截断到 6000 字符。发布频率低，故回看 6 天（小于 state 的 7 天去重窗口，避免重复上报）。llama.cpp 的所有 release 都标记为 prerelease，单独放行。设置 GITHUB_TOKEN 可提高速率上限。"
+    }
+  ],
   "x_accounts": [
-    { "name": "Andrej Karpathy", "handle": "karpathy" },
-    { "name": "Swyx", "handle": "swyx" },
-    { "name": "Josh Woodward", "handle": "joshwoodward" },
-    { "name": "Boris Cherny", "handle": "bcherny" },
-    { "name": "Thibault Sottiaux", "handle": "thsottiaux" },
-    { "name": "Peter Yang", "handle": "petergyang" },
-    { "name": "Nan Yu", "handle": "thenanyu" },
-    { "name": "Madhu Guru", "handle": "realmadhuguru" },
-    { "name": "Amanda Askell", "handle": "AmandaAskell" },
-    { "name": "Cat Wu", "handle": "_catwu" },
-    { "name": "Thariq", "handle": "trq212" },
-    { "name": "Google Labs", "handle": "GoogleLabs" },
-    { "name": "Amjad Masad", "handle": "amasad" },
-    { "name": "Guillermo Rauch", "handle": "rauchg" },
-    { "name": "Alex Albert", "handle": "alexalbert__" },
-    { "name": "Aaron Levie", "handle": "levie" },
-    { "name": "Ryo Lu", "handle": "ryolu_" },
-    { "name": "Garry Tan", "handle": "garrytan" },
-    { "name": "Matt Turck", "handle": "mattturck" },
-    { "name": "Zara Zhang", "handle": "zarazhangrui" },
-    { "name": "Nikunj Kothari", "handle": "nikunj" },
-    { "name": "Peter Steinberger", "handle": "steipete" },
-    { "name": "Dan Shipper", "handle": "danshipper" },
-    { "name": "Aditya Agarwal", "handle": "adityaag" },
-    { "name": "Sam Altman", "handle": "sama" },
-    { "name": "Claude", "handle": "claudeai" }
+    {
+      "name": "Andrej Karpathy",
+      "handle": "karpathy"
+    },
+    {
+      "name": "Swyx",
+      "handle": "swyx"
+    },
+    {
+      "name": "Josh Woodward",
+      "handle": "joshwoodward"
+    },
+    {
+      "name": "Boris Cherny",
+      "handle": "bcherny"
+    },
+    {
+      "name": "Thibault Sottiaux",
+      "handle": "thsottiaux"
+    },
+    {
+      "name": "Peter Yang",
+      "handle": "petergyang"
+    },
+    {
+      "name": "Nan Yu",
+      "handle": "thenanyu"
+    },
+    {
+      "name": "Madhu Guru",
+      "handle": "realmadhuguru"
+    },
+    {
+      "name": "Amanda Askell",
+      "handle": "AmandaAskell"
+    },
+    {
+      "name": "Cat Wu",
+      "handle": "_catwu"
+    },
+    {
+      "name": "Thariq",
+      "handle": "trq212"
+    },
+    {
+      "name": "Google Labs",
+      "handle": "GoogleLabs"
+    },
+    {
+      "name": "Amjad Masad",
+      "handle": "amasad"
+    },
+    {
+      "name": "Guillermo Rauch",
+      "handle": "rauchg"
+    },
+    {
+      "name": "Alex Albert",
+      "handle": "alexalbert__"
+    },
+    {
+      "name": "Aaron Levie",
+      "handle": "levie"
+    },
+    {
+      "name": "Ryo Lu",
+      "handle": "ryolu_"
+    },
+    {
+      "name": "Garry Tan",
+      "handle": "garrytan"
+    },
+    {
+      "name": "Matt Turck",
+      "handle": "mattturck"
+    },
+    {
+      "name": "Zara Zhang",
+      "handle": "zarazhangrui"
+    },
+    {
+      "name": "Nikunj Kothari",
+      "handle": "nikunj"
+    },
+    {
+      "name": "Peter Steinberger",
+      "handle": "steipete"
+    },
+    {
+      "name": "Dan Shipper",
+      "handle": "danshipper"
+    },
+    {
+      "name": "Aditya Agarwal",
+      "handle": "adityaag"
+    },
+    {
+      "name": "Sam Altman",
+      "handle": "sama"
+    },
+    {
+      "name": "Andrew Ng",
+      "handle": "AndrewYNg"
+    },
+    {
+      "name": "Yann LeCun",
+      "handle": "ylecun"
+    },
+    {
+      "name": "Claude",
+      "handle": "claudeai"
+    }
   ]
 }

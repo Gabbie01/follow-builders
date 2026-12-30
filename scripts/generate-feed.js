@@ -4,13 +4,17 @@
 // Follow Builders — Central Feed Generator
 // ============================================================================
 // Runs on GitHub Actions (daily at 6am UTC) to fetch content and publish
-// feed-x.json, feed-podcasts.json, and feed-blogs.json.
+// feed-x.json, feed-podcasts.json, feed-blogs.json, and feed-extra.json
+// (feed-extra.json holds the papers + community sections).
 //
 // Deduplication: tracks previously seen tweet IDs, episode GUIDs, and article
 // URLs in state-feed.json so content is never repeated across runs.
 //
-// Usage: node generate-feed.js [--tweets-only | --podcasts-only | --blogs-only]
+// Usage: node generate-feed.js [--tweets-only | --podcasts-only | --blogs-only
+//                              | --papers-only | --community-only | --extra-only]
 // Env vars needed: X_BEARER_TOKEN, POD2TXT_API_KEY
+// Env vars optional: GITHUB_TOKEN (raises the GitHub API rate limit for the
+//                    release feed; unauthenticated requests also work)
 // ============================================================================
 
 import { readFile, writeFile } from "fs/promises";
@@ -30,9 +34,64 @@ const PODCAST_LOOKBACK_HOURS = 336; // 14 days — podcasts publish weekly/biwee
 const BLOG_LOOKBACK_HOURS = 72;
 const MAX_TWEETS_PER_USER = 3;
 const MAX_ARTICLES_PER_BLOG = 3;
+// Safety net for the digest: with 6 blog sources x 3 posts the blog section
+// alone could reach 18 entries. Keep the newest MAX_TOTAL_BLOG_POSTS and let
+// the dropped ones come back on a later run (their "seen" mark is cleared).
+const MAX_TOTAL_BLOG_POSTS = 15;
 const X_USER_LOOKUP_BATCH_SIZE = 5;
 const X_RETRY_STATUSES = new Set([500, 502, 503, 504]);
 const X_RETRY_ATTEMPTS = 3;
+
+// -- Papers + community constants -------------------------------------------
+
+// arXiv's legacy API. Terms of Use (https://info.arxiv.org/help/api/tou.html)
+// allow retrieving and sharing descriptive metadata (title, abstract, authors,
+// identifiers, categories) and building discovery/notification tools, but cap
+// usage at one request every three seconds on a single connection and forbid
+// storing or serving the e-prints themselves. We keep metadata + abstract only,
+// never PDFs, and sleep between category queries.
+const ARXIV_API_BASE = "http://export.arxiv.org/api/query";
+const ARXIV_REQUEST_DELAY_MS = 3100;
+const HF_DAILY_PAPERS_URL = "https://huggingface.co/api/daily_papers";
+const HN_ALGOLIA_BASE = "https://hn.algolia.com/api/v1/search_by_date";
+const GITHUB_API_BASE = "https://api.github.com";
+// Identifies this aggregator to the JSON APIs (arXiv, HN, GitHub, HF).
+const API_USER_AGENT =
+  "FollowBuilders/1.0 (feed aggregator; +https://github.com/zarazhangrui/follow-builders)";
+const PAPERS_LOOKBACK_HOURS = 96; // 4 days — arXiv does not announce on weekends
+const COMMUNITY_LOOKBACK_HOURS = 48;
+const MAX_PAPERS_PER_SOURCE = 5;
+const MAX_TOTAL_PAPERS = 10;
+const MAX_COMMUNITY_PER_SOURCE = 5;
+const MAX_TOTAL_COMMUNITY = 10;
+const MAX_CONTENT_CHARS = 6000; // release notes / long bodies are truncated
+const API_TIMEOUT_MS = 30000;
+// HN titles and general-purpose blog feeds are noisy, so a source can require
+// at least one AI-related keyword (keywordFilter: "ai" in the config).
+const DEFAULT_AI_KEYWORDS = [
+  "\\bAI\\b",
+  "\\bLLMs?\\b",
+  "\\bGPT\\b",
+  "Claude",
+  "Anthropic",
+  "OpenAI",
+  "Gemini",
+  "DeepMind",
+  "\\bagents?\\b",
+  "\\bmodels?\\b",
+  "neural",
+  "transformer",
+  "diffusion",
+  "inference",
+  "machine learning",
+  "deep learning",
+  "\\bAGI\\b",
+  "Llama",
+  "Mistral",
+  "DeepSeek",
+  "Qwen",
+  "Copilot",
+];
 
 // State file lives in the repo root so it gets committed by GitHub Actions
 const SCRIPT_DIR = decodeURIComponent(new URL(".", import.meta.url).pathname);
@@ -661,6 +720,25 @@ async function fetchXContent(xAccounts, bearerToken, state, errors) {
 
 // -- Blog Fetching (HTML scraping) -------------------------------------------
 
+// Decodes the HTML entities commonly found in scraped article bodies.
+function decodeHtmlEntities(s) {
+  return s
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x27;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&rsquo;/g, "\u2019")
+    .replace(/&lsquo;/g, "\u2018")
+    .replace(/&ldquo;/g, "\u201c")
+    .replace(/&rdquo;/g, "\u201d")
+    .replace(/&mdash;/g, "\u2014")
+    .replace(/&ndash;/g, "\u2013")
+    .replace(/&hellip;/g, "\u2026");
+}
+
 // Scrapes the Anthropic Engineering blog index page.
 // The page is a Next.js app that embeds article data as JSON in <script> tags.
 // We parse that JSON to extract article metadata (title, slug, date, summary).
@@ -695,23 +773,191 @@ function parseAnthropicEngineeringIndex(html) {
     }
   }
 
-  // Strategy 2: Regex-based extraction from the rendered HTML.
-  // Anthropic engineering articles follow the pattern /engineering/<slug>
-  const linkRegex = /href="\/engineering\/([a-z0-9-]+)"/gi;
-  const seenSlugs = new Set();
+  // Strategy 2: Parse the server-rendered <article data-listing-row> cards.
+  // As of late 2026 the /engineering index is rendered server-side with one
+  // card per post; the card carries a machine-readable <time> date, the title
+  // in `a[class*=metaTitleLink]`, and a link that may point at /research/...
+  // (engineering posts are published under the research path). This replaces
+  // the old `href="/engineering/<slug>"` regex, which no longer matches
+  // because the index emits no /engineering/ hrefs at all.
+  const cardRegex = /<article[^>]*data-listing-row[^>]*>([\s\S]*?)<\/article>/gi;
+  const seenUrls = new Set();
+  let cardMatch;
+  while ((cardMatch = cardRegex.exec(html)) !== null) {
+    const card = cardMatch[1];
+    const titleLink = card.match(
+      /<a[^>]*class="[^"]*metaTitleLink[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i,
+    );
+    const anyLink = card.match(/href="(\/(?:research|engineering)\/[a-z0-9-]+)"/i);
+    const path = titleLink ? titleLink[1] : anyLink ? anyLink[1] : "";
+    if (!path || seenUrls.has(path)) continue;
+    seenUrls.add(path);
+    const title = titleLink
+      ? titleLink[2].replace(/<[^>]+>/g, "").trim()
+      : "";
+    const timeMatch = card.match(/<time[^>]*>([\s\S]*?)<\/time>/i);
+    const dateRaw = timeMatch ? timeMatch[1].trim() : "";
+    const publishedAt =
+      dateRaw && !isNaN(new Date(dateRaw)) ? new Date(dateRaw).toISOString() : null;
+    articles.push({
+      title,
+      url: `https://www.anthropic.com${path}`,
+      publishedAt,
+      description: "",
+    });
+  }
+  if (articles.length > 0) return articles;
+
+  // Strategy 3: last-resort regex over any research/engineering hrefs.
+  const linkRegex = /href="(\/(?:research|engineering)\/[a-z0-9-]+)"/gi;
   let linkMatch;
   while ((linkMatch = linkRegex.exec(html)) !== null) {
-    const slug = linkMatch[1];
-    if (seenSlugs.has(slug)) continue;
-    seenSlugs.add(slug);
+    const path = linkMatch[1];
+    if (seenUrls.has(path)) continue;
+    seenUrls.add(path);
     articles.push({
-      title: "", // Will be filled when we fetch the article page
-      url: `https://www.anthropic.com/engineering/${slug}`,
+      title: "",
+      url: `https://www.anthropic.com${path}`,
       publishedAt: null,
       description: "",
     });
   }
   return articles;
+}
+
+// Strips markup from a feed payload and decodes the common entities.
+function htmlToText(raw) {
+  return (raw || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Reads a tag's text from a feed block, unwrapping CDATA when present.
+function pickFeedTag(block, tag) {
+  const cdata = block.match(
+    new RegExp(`<${tag}[^>]*><!\\[CDATA\\[([\\s\\S]*?)\\]\\]></${tag}>`, "i"),
+  );
+  const plain = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "i"));
+  return (cdata ? cdata[1] : plain ? plain[1] : "").trim();
+}
+
+// Parses a standard RSS 2.0 feed into article candidates.
+// Used for blog sources that expose a feed (type: "rss", feedUrl: "...").
+// Returns newest-first: title, url, publishedAt, description, inline content.
+function parseRssIndex(xml) {
+  const articles = [];
+  const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
+  let m;
+  while ((m = itemRegex.exec(xml)) !== null) {
+    const block = m[1];
+    const url = pickFeedTag(block, "link");
+    if (!url) continue;
+    const dateRaw = pickFeedTag(block, "pubDate") || pickFeedTag(block, "dc:date");
+    const publishedAt = dateRaw && !isNaN(new Date(dateRaw)) ? new Date(dateRaw).toISOString() : null;
+    const rawBody =
+      pickFeedTag(block, "content:encoded") || pickFeedTag(block, "description") || "";
+    const inlineContent = htmlToText(rawBody);
+    articles.push({
+      title: htmlToText(pickFeedTag(block, "title")),
+      url,
+      publishedAt,
+      description: "",
+      content: inlineContent.length > 200 ? inlineContent : "",
+    });
+  }
+  return articles;
+}
+
+// Parses an Atom feed (<feed>/<entry>) into the same candidate shape as
+// parseRssIndex. Needed for feeds such as developer.nvidia.com/blog/feed.
+function parseAtomIndex(xml) {
+  const articles = [];
+  const entryRegex = /<entry[\s>]([\s\S]*?)<\/entry>/gi;
+  let m;
+  while ((m = entryRegex.exec(xml)) !== null) {
+    const block = m[1];
+    // Atom links live in an attribute; prefer rel="alternate" (the article).
+    const linkMatch =
+      block.match(/<link[^>]*rel=["']alternate["'][^>]*href=["']([^"']+)["']/i) ||
+      block.match(/<link[^>]*href=["']([^"']+)["'][^>]*rel=["']alternate["']/i) ||
+      block.match(/<link[^>]*href=["']([^"']+)["']/i);
+    const url = linkMatch ? decodeXmlText(linkMatch[1]) : "";
+    if (!url) continue;
+    const dateRaw =
+      pickFeedTag(block, "published") ||
+      pickFeedTag(block, "updated") ||
+      pickFeedTag(block, "dc:date");
+    const publishedAt = dateRaw && !isNaN(new Date(dateRaw)) ? new Date(dateRaw).toISOString() : null;
+    const inlineContent = htmlToText(
+      pickFeedTag(block, "content") || pickFeedTag(block, "summary") || "",
+    );
+    articles.push({
+      title: htmlToText(pickFeedTag(block, "title")),
+      url,
+      publishedAt,
+      description: "",
+      content: inlineContent.length > 200 ? inlineContent : "",
+    });
+  }
+  return articles;
+}
+
+// Generic article body extractor for RSS-backed blogs whose item payload is
+// too short to summarize. Prefers known content containers (Hugging Face
+// `.blog-content`, generic `.prose`/`article`/`main`), then falls back to
+// the largest run of meaningful <p> paragraphs.
+function extractGenericArticleContent(html) {
+  const clean = (s) =>
+    s
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ");
+
+  let title = "";
+  const ogTitle = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  title = (ogTitle ? ogTitle[1] : h1 ? h1[1] : "").replace(/<[^>]+>/g, "").trim();
+
+  // Pick the most content-rich candidate container.
+  const containerPatterns = [
+    /<div[^>]*class="[^"]*blog-content[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/i,
+    /<div[^>]*class="[^"]*prose[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
+    /<article[^>]*>([\s\S]*?)<\/article>/i,
+    /<main[^>]*>([\s\S]*?)<\/main>/i,
+  ];
+  let best = { text: "", score: 0 };
+  for (const re of containerPatterns) {
+    const m = html.match(re);
+    if (!m) continue;
+    const paragraphs = [...clean(m[1]).matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+      .map((p) => p[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim())
+      .filter((t) => t.length > 40);
+    const text = paragraphs.join("\n\n");
+    if (text.length > best.score) best = { text, score: text.length };
+  }
+
+  let content = best.text;
+  if (!content) {
+    content = clean(html)
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  return { title, author: "", publishedAt: null, content: content.slice(0, 20000) };
 }
 
 // Scrapes the Claude Blog index page (claude.com/blog).
@@ -721,9 +967,38 @@ function parseClaudeBlogIndex(html) {
   const articles = [];
   const seenSlugs = new Set();
 
-  // Match blog post links — they follow the pattern /blog/<slug>
-  // We capture surrounding context to extract titles and dates
-  const linkRegex = /href="\/blog\/([a-z0-9-]+)"/gi;
+  // The claude.com/blog index is a client-rendered app: the raw HTML exposes
+  // only one stray `/blog/` href, so the old `href="/blog/<slug>"` scan finds
+  // nothing. Real posts also live under /resources/articles/<slug> now.
+  // Prefer JSON-LD / __NEXT_DATA__ if present, then fall back to href scan.
+  const jsonLdRegex =
+    /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi;
+  let jsonLdMatch;
+  while ((jsonLdMatch = jsonLdRegex.exec(html)) !== null) {
+    try {
+      const ld = JSON.parse(jsonLdMatch[1]);
+      const entries = Array.isArray(ld) ? ld : [ld];
+      for (const e of entries) {
+        if (!e || typeof e !== "object") continue;
+        const url = e.url || e["@id"] || "";
+        if (!/\/blog\/|\/resources\/articles\//.test(url)) continue;
+        if (seenSlugs.has(url)) continue;
+        seenSlugs.add(url);
+        articles.push({
+          title: e.headline || e.name || "",
+          url,
+          publishedAt: e.datePublished || null,
+          description: e.description || "",
+        });
+      }
+    } catch {
+      // skip malformed JSON-LD
+    }
+  }
+  if (articles.length > 0) return articles;
+
+  // Match blog post links — /blog/<slug> and /resources/articles/<slug>
+  const linkRegex = /href="(\/(?:blog|resources\/articles)\/[a-z0-9-]+)"/gi;
   let linkMatch;
   while ((linkMatch = linkRegex.exec(html)) !== null) {
     const slug = linkMatch[1];
@@ -731,7 +1006,7 @@ function parseClaudeBlogIndex(html) {
     seenSlugs.add(slug);
     articles.push({
       title: "", // Will be filled when we fetch the article page
-      url: `https://claude.com/blog/${slug}`,
+      url: `https://claude.com${slug}`,
       publishedAt: null,
       description: "",
     });
@@ -785,6 +1060,21 @@ function extractAnthropicArticleContent(html) {
   const h1Match = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   if (h1Match) title = h1Match[1].replace(/<[^>]+>/g, "").trim();
 
+  // Preferred: Anthropic article pages render body paragraphs with the
+  // `PA4F1q_reading-column` class inside `div.PA4F1q_body`. Collect them
+  // directly — this is far cleaner than stripping the whole <article>.
+  const readingParas = [
+    ...html.matchAll(
+      /<p[^>]*class="[^"]*PA4F1q_reading-column[^"]*"[^>]*>([\s\S]*?)<\/p>/gi,
+    ),
+  ]
+    .map((m) => decodeHtmlEntities(m[1].replace(/<[^>]+>/g, " ")))
+    .map((t) => t.replace(/\s+/g, " ").trim())
+    .filter((t) => t.length > 20);
+  if (readingParas.length > 0) {
+    return { title, author, publishedAt, content: readingParas.join("\n\n") };
+  }
+
   // Try to find the article body and strip HTML tags
   const articleMatch = html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
   const bodyHtml = articleMatch ? articleMatch[1] : html;
@@ -832,24 +1122,30 @@ function extractClaudeBlogArticleContent(html) {
     }
   }
 
-  // Extract body text from the Webflow rich text container
-  const richTextMatch =
-    html.match(
-      /<div[^>]*class="[^"]*u-rich-text-blog[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/i,
-    ) ||
-    html.match(/<div[^>]*class="[^"]*w-richtext[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+  // Extract body text from the rich text container. The non-greedy
+  // `</div>` match truncates on nested divs, so instead locate the container
+  // open tag and collect every <p> up to </article> (or end of page).
+  const richOpen = html.match(
+    /<div[^>]*class="[^"]*(?:u-rich-text-blog|w-richtext)[^"]*"[^>]*>/i,
+  );
+  if (richOpen) {
+    const start = richOpen.index + richOpen[0].length;
+    const artEnd = html.indexOf("</article>", start);
+    const region = html.slice(start, artEnd > 0 ? artEnd : start + 120000);
+    const paras = [...region.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+      .map((m) => decodeHtmlEntities(m[1].replace(/<[^>]+>/g, " ")))
+      .map((t) => t.replace(/\s+/g, " ").trim())
+      .filter((t) => t.length > 20);
+    if (paras.length > 0) content = paras.join("\n\n");
+  }
 
-  if (richTextMatch) {
-    content = richTextMatch[1]
-      .replace(/<script[\s\S]*?<\/script>/gi, "")
-      .replace(/<style[\s\S]*?<\/style>/gi, "")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&nbsp;/g, " ")
+  if (!content && richOpen) {
+    // Fallback: strip the whole region to text.
+    const start = richOpen.index;
+    const artEnd = html.indexOf("</article>", start);
+    content = decodeHtmlEntities(
+      html.slice(start, artEnd > 0 ? artEnd : undefined).replace(/<[^>]+>/g, " "),
+    )
       .replace(/\s+/g, " ")
       .trim();
   }
@@ -889,30 +1185,54 @@ function extractClaudeBlogArticleContent(html) {
 // the results for feed-blogs.json.
 async function fetchBlogContent(blogs, state, errors) {
   const results = [];
-  const cutoff = new Date(Date.now() - BLOG_LOOKBACK_HOURS * 60 * 60 * 1000);
 
   for (const blog of blogs) {
     console.error(`  Processing blog: ${blog.name}...`);
+    // Per-source lookback override. Slow-publishing sources (research labs,
+    // corporate blogs) would otherwise never surface anything inside the
+    // default 72h window. Keep overrides <= 168h: state-feed.json prunes seen
+    // articles after 7 days, so a longer window could re-report the same post.
+    const lookbackHours = blog.lookbackHours || BLOG_LOOKBACK_HOURS;
+    const cutoff = new Date(Date.now() - lookbackHours * 60 * 60 * 1000);
     let candidates = [];
 
     try {
-      // Step 1: Discover articles from the blog index page
-      const indexRes = await fetch(blog.indexUrl, {
-        headers: { "User-Agent": "FollowBuilders/1.0 (feed aggregator)" },
-      });
-      if (!indexRes.ok) {
-        errors.push(
-          `Blog: Failed to fetch index for ${blog.name}: HTTP ${indexRes.status}`,
-        );
-        continue;
-      }
-      const indexHtml = await indexRes.text();
+      // Step 1: Discover articles. Two source types are supported:
+      //   type: "rss"   -> pull a standard RSS feed (feedUrl, falls back to indexUrl)
+      //   type: "scrape"-> scrape a JS-rendered index page with a per-site parser
+      if (blog.type === "rss") {
+        const feedUrl = blog.feedUrl || blog.indexUrl;
+        const feedRes = await fetch(feedUrl, {
+          headers: { "User-Agent": RSS_USER_AGENT },
+        });
+        if (!feedRes.ok) {
+          errors.push(
+            `Blog: Failed to fetch feed for ${blog.name}: HTTP ${feedRes.status}`,
+          );
+          continue;
+        }
+        const feedXml = await feedRes.text();
+        // Some feeds (e.g. developer.nvidia.com/blog/feed) are Atom, not RSS 2.0.
+        const isAtom = /<feed[\s>]/i.test(feedXml) && !/<item[\s>]/i.test(feedXml);
+        candidates = isAtom ? parseAtomIndex(feedXml) : parseRssIndex(feedXml);
+      } else {
+        const indexRes = await fetch(blog.indexUrl, {
+          headers: { "User-Agent": "FollowBuilders/1.0 (feed aggregator)" },
+        });
+        if (!indexRes.ok) {
+          errors.push(
+            `Blog: Failed to fetch index for ${blog.name}: HTTP ${indexRes.status}`,
+          );
+          continue;
+        }
+        const indexHtml = await indexRes.text();
 
-      // Use the right parser based on which blog this is
-      if (blog.indexUrl.includes("anthropic.com")) {
-        candidates = parseAnthropicEngineeringIndex(indexHtml);
-      } else if (blog.indexUrl.includes("claude.com")) {
-        candidates = parseClaudeBlogIndex(indexHtml);
+        // Use the right parser based on which blog this is
+        if (blog.indexUrl.includes("anthropic.com")) {
+          candidates = parseAnthropicEngineeringIndex(indexHtml);
+        } else if (blog.indexUrl.includes("claude.com")) {
+          candidates = parseClaudeBlogIndex(indexHtml);
+        }
       }
 
       // Step 2: Filter to unseen articles, cap at MAX_ARTICLES_PER_BLOG.
@@ -921,12 +1241,23 @@ async function fetchBlogContent(blogs, state, errors) {
       // backlog on first run. Articles with a known date must fall within
       // the lookback window; articles without dates are accepted if they
       // appear near the top of the listing (likely recent).
-      const MAX_INDEX_SCAN = MAX_ARTICLES_PER_BLOG; // only look at the N most recent entries
+      // Sources with a keywordFilter (general-purpose feeds such as NVIDIA's
+      // or Microsoft Research's) need a wider scan window, otherwise the
+      // newest few entries may all be off-topic.
+      const keywordFilter = resolveKeywordFilter(blog.keywordFilter);
+      const MAX_INDEX_SCAN = keywordFilter ? 30 : MAX_ARTICLES_PER_BLOG;
       const newArticles = [];
       for (const article of candidates.slice(0, MAX_INDEX_SCAN)) {
         if (state.seenArticles[article.url]) continue; // already seen
         // If we have a date, check it's within the lookback window
         if (article.publishedAt && new Date(article.publishedAt) < cutoff)
+          continue;
+        if (
+          !matchesKeywordFilter(
+            `${article.title} ${article.description || ""} ${article.content || ""}`,
+            keywordFilter,
+          )
+        )
           continue;
         newArticles.push(article);
         if (newArticles.length >= MAX_ARTICLES_PER_BLOG) break;
@@ -941,27 +1272,45 @@ async function fetchBlogContent(blogs, state, errors) {
         `    Found ${newArticles.length} new article(s), fetching content...`,
       );
 
-      // Step 3: Fetch full article content for each new article
+      // Step 3: Resolve full article content for each new article.
+      // RSS sources usually ship the body inline (content:encoded) — use it
+      // and skip the extra request. Otherwise fetch the page and extract.
       for (const article of newArticles) {
         try {
-          // Fetch the full article page
-          const articleRes = await fetch(article.url, {
-            headers: { "User-Agent": "FollowBuilders/1.0 (feed aggregator)" },
-          });
-          if (!articleRes.ok) {
-            errors.push(
-              `Blog: Failed to fetch article ${article.url}: HTTP ${articleRes.status}`,
-            );
-            continue;
-          }
-          const articleHtml = await articleRes.text();
-
-          // Use the right content extractor based on the blog
           let extracted;
-          if (article.url.includes("anthropic.com/engineering")) {
-            extracted = extractAnthropicArticleContent(articleHtml);
-          } else if (article.url.includes("claude.com/blog")) {
-            extracted = extractClaudeBlogArticleContent(articleHtml);
+          if (article.content && article.content.length > 200) {
+            extracted = {
+              title: article.title,
+              author: "",
+              publishedAt: article.publishedAt,
+              content: article.content.slice(0, 20000),
+            };
+          } else {
+            // Fetch the full article page
+            const articleRes = await fetch(article.url, {
+              headers: { "User-Agent": RSS_USER_AGENT },
+            });
+            if (!articleRes.ok) {
+              errors.push(
+                `Blog: Failed to fetch article ${article.url}: HTTP ${articleRes.status}`,
+              );
+              continue;
+            }
+            const articleHtml = await articleRes.text();
+
+            // Use the right content extractor based on the blog.
+            // Note: Anthropic engineering posts are served under /research/,
+            // and Claude blog posts under /resources/articles/, so match the
+            // host rather than a specific path segment.
+            if (article.url.includes("anthropic.com/")) {
+              extracted = extractAnthropicArticleContent(articleHtml);
+            } else if (article.url.includes("claude.com/")) {
+              extracted = extractClaudeBlogArticleContent(articleHtml);
+            } else {
+              extracted = extractGenericArticleContent(articleHtml);
+              if (extracted && !extracted.title) extracted.title = article.title;
+              if (extracted && !extracted.publishedAt) extracted.publishedAt = article.publishedAt;
+            }
           }
 
           if (!extracted || !extracted.content) {
@@ -997,7 +1346,422 @@ async function fetchBlogContent(blogs, state, errors) {
     }
   }
 
+  // Keep the newest MAX_TOTAL_BLOG_POSTS so the digest stays readable.
+  // Dropped posts get their "seen" mark cleared so a later run can pick them up.
+  if (results.length > MAX_TOTAL_BLOG_POSTS) {
+    const before = results.length;
+    results.sort(
+      (a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0),
+    );
+    const dropped = results.splice(MAX_TOTAL_BLOG_POSTS);
+    for (const post of dropped) delete state.seenArticles[post.url];
+    console.error(
+      `  Trimmed blog posts from ${before} to ${MAX_TOTAL_BLOG_POSTS} (newest first)`,
+    );
+  }
+
   return results;
+}
+
+// -- Shared helpers for the JSON APIs ---------------------------------------
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = API_TIMEOUT_MS) {
+  return fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+}
+
+// Decodes the handful of XML entities arXiv titles/abstracts contain.
+// &amp; is decoded last so already-decoded text is not decoded twice.
+function decodeXmlText(s) {
+  return (s || "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Optional per-source keyword gate (array of regex strings, case-insensitive,
+// matched against the text passed in). An empty/absent list accepts everything.
+function matchesKeywordFilter(text, keywordFilter) {
+  if (!Array.isArray(keywordFilter) || keywordFilter.length === 0) return true;
+  for (const kw of keywordFilter) {
+    try {
+      if (new RegExp(kw, "i").test(text)) return true;
+    } catch {
+      // Ignore an invalid pattern instead of dropping the whole source.
+    }
+  }
+  return false;
+}
+
+// Config shorthand: "ai" expands to DEFAULT_AI_KEYWORDS, anything else is
+// passed through (array = custom filter, absent = no filter).
+function resolveKeywordFilter(filter) {
+  return filter === "ai" ? DEFAULT_AI_KEYWORDS : filter;
+}
+
+// Interleaves per-source candidate lists so no single source dominates, then
+// caps the total. Candidates keep their per-source ranking.
+function roundRobin(lists, maxTotal) {
+  const out = [];
+  for (let i = 0; out.length < maxTotal; i++) {
+    let added = false;
+    for (const list of lists) {
+      if (i >= list.length) continue;
+      out.push(list[i]);
+      added = true;
+      if (out.length >= maxTotal) break;
+    }
+    if (!added) break;
+  }
+  return out;
+}
+
+// -- Papers (arXiv API + Hugging Face Daily Papers) -------------------------
+
+// Parses the Atom feed returned by the arXiv API into paper metadata.
+function parseArxivAtom(xml) {
+  const entries = [];
+  const entryRegex = /<entry>([\s\S]*?)<\/entry>/gi;
+  let m;
+  while ((m = entryRegex.exec(xml)) !== null) {
+    const block = m[1];
+    const id = ((block.match(/<id>([\s\S]*?)<\/id>/) || [])[1] || "").trim();
+    if (!id) continue;
+    // Drop the version suffix so v1/v2 of one paper dedupe to a single URL.
+    const baseId = id.replace(/v\d+$/, "");
+    const url = baseId.replace(/^http:\/\//, "https://");
+    const publishedAt =
+      ((block.match(/<published>([^<]+)<\/published>/) || [])[1] || "").trim() ||
+      null;
+    const updatedAt =
+      ((block.match(/<updated>([^<]+)<\/updated>/) || [])[1] || "").trim() || null;
+    const authors = [...block.matchAll(/<name>([^<]*)<\/name>/g)]
+      .map((a) => decodeXmlText(a[1]))
+      .filter(Boolean);
+    const primaryCategory =
+      (block.match(/<arxiv:primary_category[^>]*term="([^"]+)"/) || [])[1] || "";
+    const categories = [
+      ...block.matchAll(/<category[^>]*term="([^"]+)"/g),
+    ].map((c) => c[1]);
+    entries.push({
+      id: baseId.split("/abs/").pop(),
+      url,
+      title: decodeXmlText((block.match(/<title>([\s\S]*?)<\/title>/) || [])[1]),
+      summary: decodeXmlText(
+        (block.match(/<summary>([\s\S]*?)<\/summary>/) || [])[1],
+      ),
+      publishedAt,
+      updatedAt,
+      authors,
+      primaryCategory,
+      categories,
+    });
+  }
+  return entries;
+}
+
+async function fetchArxivPapers(source, state) {
+  const maxItems = source.maxItems || MAX_PAPERS_PER_SOURCE;
+  // Over-fetch a little so the lookback/keyword filters still leave enough.
+  const fetchCount = Math.min(30, Math.max(10, maxItems * 3));
+  const params = new URLSearchParams({
+    search_query: `cat:${source.category}`,
+    sortBy: "submittedDate",
+    sortOrder: "descending",
+    max_results: String(fetchCount),
+  });
+  const res = await fetchWithTimeout(`${ARXIV_API_BASE}?${params}`, {
+    headers: { "User-Agent": API_USER_AGENT, Accept: "application/atom+xml" },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const cutoff = new Date(
+    Date.now() - (source.lookbackHours || PAPERS_LOOKBACK_HOURS) * 3600 * 1000,
+  );
+  const items = [];
+  for (const entry of parseArxivAtom(await res.text())) {
+    if (!entry.title || !entry.url) continue;
+    if (state.seenArticles[entry.url]) continue;
+    if (entry.publishedAt && new Date(entry.publishedAt) < cutoff) continue;
+    if (!matchesKeywordFilter(
+      `${entry.title} ${entry.summary}`,
+      resolveKeywordFilter(source.keywordFilter),
+    ))
+      continue;
+    items.push({
+      source: "paper",
+      name: source.name,
+      title: entry.title,
+      url: entry.url,
+      publishedAt: entry.publishedAt,
+      authors: entry.authors.slice(0, 8),
+      paperId: entry.id,
+      category: entry.primaryCategory || source.category || "",
+      content: entry.summary,
+    });
+    if (items.length >= maxItems) break;
+  }
+  return items;
+}
+
+async function fetchHfDailyPapers(source, state) {
+  const maxItems = source.maxItems || MAX_PAPERS_PER_SOURCE;
+  const apiUrl = source.apiUrl || HF_DAILY_PAPERS_URL;
+  const res = await fetchWithTimeout(`${apiUrl}?limit=${source.fetchLimit || 30}`, {
+    headers: { "User-Agent": API_USER_AGENT, Accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const list = Array.isArray(data) ? data : [];
+
+  const cutoff = new Date(
+    Date.now() - (source.lookbackHours || PAPERS_LOOKBACK_HOURS) * 3600 * 1000,
+  );
+  const items = [];
+  for (const entry of list) {
+    const paper = entry?.paper;
+    if (!paper?.id || !paper?.title) continue;
+    const url = `https://huggingface.co/papers/${paper.id}`;
+    if (state.seenArticles[url]) continue;
+    const publishedAt =
+      paper.submittedOnDailyAt || entry.publishedAt || paper.publishedAt || null;
+    if (publishedAt && new Date(publishedAt) < cutoff) continue;
+    if (!matchesKeywordFilter(
+      `${paper.title} ${paper.summary || ""}`,
+      resolveKeywordFilter(source.keywordFilter),
+    ))
+      continue;
+    items.push({
+      source: "paper",
+      name: source.name,
+      title: decodeXmlText(paper.title),
+      url,
+      publishedAt,
+      authors: (paper.authors || [])
+        .map((a) => a?.name)
+        .filter(Boolean)
+        .slice(0, 8),
+      paperId: paper.id,
+      category: "",
+      upvotes: typeof paper.upvotes === "number" ? paper.upvotes : 0,
+      githubRepo: paper.githubRepo || "",
+      content: decodeXmlText(paper.summary || ""),
+    });
+  }
+  // The API returns the day's papers unsorted; community upvotes are the only
+  // quality signal available, so rank by them.
+  items.sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0));
+  return items.slice(0, maxItems);
+}
+
+async function fetchPapers(paperSources, state, errors) {
+  const perSource = [];
+  let arxivRequests = 0;
+  for (const source of paperSources) {
+    console.error(`  Processing paper source: ${source.name}...`);
+    try {
+      let items;
+      if (source.type === "arxiv") {
+        // arXiv ToU: at most one request every three seconds, one connection.
+        if (arxivRequests > 0) await sleep(ARXIV_REQUEST_DELAY_MS);
+        arxivRequests++;
+        items = await fetchArxivPapers(source, state);
+      } else if (source.type === "hf-daily-papers") {
+        items = await fetchHfDailyPapers(source, state);
+      } else {
+        errors.push(`Papers: Unknown source type "${source.type}" for ${source.name}`);
+        continue;
+      }
+      console.error(`    ${items.length} new paper(s)`);
+      perSource.push(items);
+    } catch (err) {
+      errors.push(`Papers: Error processing ${source.name}: ${err.message}`);
+    }
+  }
+
+  // The same paper can appear in both arXiv and HF Daily Papers; keep the
+  // first occurrence only.
+  const selected = [];
+  const seenPaperIds = new Set();
+  for (const item of roundRobin(perSource, MAX_TOTAL_PAPERS)) {
+    const key = item.paperId || item.url;
+    if (key && seenPaperIds.has(key)) continue;
+    if (key) seenPaperIds.add(key);
+    selected.push(item);
+  }
+  for (const item of selected) state.seenArticles[item.url] = Date.now();
+  return selected;
+}
+
+// -- Community (Hacker News + GitHub Releases) ------------------------------
+
+async function fetchHackerNews(source, state) {
+  const maxItems = source.maxItems || MAX_COMMUNITY_PER_SOURCE;
+  const cutoffUnix = Math.floor(
+    (Date.now() - (source.lookbackHours || COMMUNITY_LOOKBACK_HOURS) * 3600 * 1000) /
+      1000,
+  );
+  const apiUrl = source.apiUrl || HN_ALGOLIA_BASE;
+  const params = new URLSearchParams({
+    query: source.query || "AI",
+    tags: "story",
+    numericFilters: `points>${source.minPoints ?? 100},created_at_i>${cutoffUnix}`,
+    hitsPerPage: String(source.fetchLimit || 30),
+  });
+  const res = await fetchWithTimeout(`${apiUrl}?${params}`, {
+    headers: { "User-Agent": API_USER_AGENT, Accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const hits = Array.isArray(data?.hits) ? data.hits : [];
+
+  const items = [];
+  // Absent (or the "ai" shorthand) falls back to the default AI keyword list;
+  // an explicit array overrides it (an empty array disables the filter).
+  const titleFilter = Array.isArray(source.titleKeywordFilter)
+    ? source.titleKeywordFilter
+    : DEFAULT_AI_KEYWORDS;
+  for (const hit of hits) {
+    const title = (hit.title || "").trim();
+    const url = (hit.url || "").trim();
+    // Ask/Tell HN posts have no external URL — nothing to link to but the
+    // thread itself, so skip them.
+    if (!title || !/^https?:\/\//i.test(url)) continue;
+    if (state.seenArticles[url]) continue;
+    if (!matchesKeywordFilter(title, titleFilter)) continue;
+    items.push({
+      source: "community",
+      type: "hackernews",
+      name: source.name,
+      title,
+      url,
+      hnUrl: `https://news.ycombinator.com/item?id=${hit.objectID}`,
+      publishedAt: hit.created_at || null,
+      author: hit.author || "",
+      points: hit.points || 0,
+      numComments: hit.num_comments || 0,
+      // Intentionally empty: we do not scrape the linked third-party pages
+      // (paywalls, 403s, and no robots.txt check per domain). The digest
+      // lists these as "what's trending" links, not summaries.
+      content: "",
+    });
+  }
+  items.sort((a, b) => (b.points || 0) - (a.points || 0));
+  return items.slice(0, maxItems);
+}
+
+// Release notes are markdown; keep them readable and bounded.
+function cleanReleaseNotes(md) {
+  const text = (md || "")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/\r/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (text.length <= MAX_CONTENT_CHARS) return text;
+  return `${text.slice(0, MAX_CONTENT_CHARS)}\n\n[... release notes truncated ...]`;
+}
+
+// Uses the GitHub REST API rather than releases.atom: github.com/robots.txt
+// disallows /*.atom$ for generic crawlers, while the documented API is the
+// sanctioned programmatic route.
+async function fetchGithubReleases(source, state, errors) {
+  const perRepo = source.maxItemsPerRepo || 1;
+  const cutoff = new Date(
+    Date.now() - (source.lookbackHours || COMMUNITY_LOOKBACK_HOURS) * 3600 * 1000,
+  );
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": API_USER_AGENT,
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+
+  const items = [];
+  for (const entry of source.repos || []) {
+    // A repo entry is either "owner/name" or { repo, includePrerelease } so a
+    // single repo can opt into prereleases (llama.cpp tags every build as one).
+    const repo = typeof entry === "string" ? entry : entry.repo;
+    const includePrerelease =
+      typeof entry === "string"
+        ? !!source.includePrerelease
+        : (entry.includePrerelease ?? !!source.includePrerelease);
+    if (!repo) continue;
+
+    const res = await fetchWithTimeout(
+      `${GITHUB_API_BASE}/repos/${repo}/releases?per_page=${source.perPage || 5}`,
+      { headers },
+    );
+    if (!res.ok) {
+      errors.push(
+        `Community: Failed to fetch releases for ${repo}: HTTP ${res.status}`,
+      );
+      continue;
+    }
+    const releases = await res.json();
+    if (!Array.isArray(releases)) continue;
+
+    let taken = 0;
+    for (const rel of releases) {
+      if (taken >= perRepo) break;
+      if (rel.draft) continue;
+      if (rel.prerelease && !includePrerelease) continue;
+      const url = rel.html_url;
+      if (!url || state.seenArticles[url]) continue;
+      if (rel.published_at && new Date(rel.published_at) < cutoff) continue;
+      items.push({
+        source: "community",
+        type: "github-release",
+        name: source.name,
+        repo,
+        title: (rel.name || rel.tag_name || "Untitled release").trim(),
+        url,
+        publishedAt: rel.published_at || rel.created_at || null,
+        author: rel.author?.login || "",
+        tag: rel.tag_name || "",
+        content: cleanReleaseNotes(rel.body || ""),
+      });
+      taken++;
+    }
+    await sleep(500); // stay well inside the unauthenticated rate limit
+  }
+
+  items.sort(
+    (a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0),
+  );
+  return items.slice(0, source.maxItems || MAX_COMMUNITY_PER_SOURCE);
+}
+
+async function fetchCommunity(communitySources, state, errors) {
+  const perSource = [];
+  for (const source of communitySources) {
+    console.error(`  Processing community source: ${source.name}...`);
+    try {
+      let items;
+      if (source.type === "hackernews") {
+        items = await fetchHackerNews(source, state);
+      } else if (source.type === "github-releases") {
+        items = await fetchGithubReleases(source, state, errors);
+      } else {
+        errors.push(
+          `Community: Unknown source type "${source.type}" for ${source.name}`,
+        );
+        continue;
+      }
+      console.error(`    ${items.length} new item(s)`);
+      perSource.push(items);
+    } catch (err) {
+      errors.push(`Community: Error processing ${source.name}: ${err.message}`);
+    }
+  }
+
+  const selected = roundRobin(perSource, MAX_TOTAL_COMMUNITY);
+  for (const item of selected) state.seenArticles[item.url] = Date.now();
+  return selected;
 }
 
 // -- Main --------------------------------------------------------------------
@@ -1007,12 +1771,24 @@ async function main() {
   const tweetsOnly = args.includes("--tweets-only");
   const podcastsOnly = args.includes("--podcasts-only");
   const blogsOnly = args.includes("--blogs-only");
+  const papersOnly = args.includes("--papers-only");
+  const communityOnly = args.includes("--community-only");
+  const extraOnly = args.includes("--extra-only");
 
   // If a specific --*-only flag is set, only that feed type runs.
-  // If no flag is set, all three run.
-  const runTweets = tweetsOnly || (!podcastsOnly && !blogsOnly);
-  const runPodcasts = podcastsOnly || (!tweetsOnly && !blogsOnly);
-  const runBlogs = blogsOnly || (!tweetsOnly && !podcastsOnly);
+  // If no flag is set, every feed type runs.
+  const anyOnly =
+    tweetsOnly ||
+    podcastsOnly ||
+    blogsOnly ||
+    papersOnly ||
+    communityOnly ||
+    extraOnly;
+  const runTweets = tweetsOnly || !anyOnly;
+  const runPodcasts = podcastsOnly || !anyOnly;
+  const runBlogs = blogsOnly || !anyOnly;
+  const runPapers = papersOnly || extraOnly || !anyOnly;
+  const runCommunity = communityOnly || extraOnly || !anyOnly;
 
   const xBearerToken = process.env.X_BEARER_TOKEN;
   const pod2txtKey = process.env.POD2TXT_API_KEY;
@@ -1122,6 +1898,46 @@ async function main() {
       JSON.stringify(blogFeed, null, 2),
     );
     console.error(`  feed-blogs.json: ${blogContent.length} posts`);
+  }
+
+  // Fetch papers + community items into feed-extra.json
+  if (runPapers || runCommunity) {
+    let papers = [];
+    let community = [];
+
+    if (runPapers && sources.papers && sources.papers.length > 0) {
+      console.error("Fetching paper content (arXiv API + HF Daily Papers)...");
+      papers = await fetchPapers(sources.papers, state, errors);
+      console.error(`  Found ${papers.length} new paper(s)`);
+    }
+
+    if (runCommunity && sources.community && sources.community.length > 0) {
+      console.error("Fetching community content (Hacker News + GitHub Releases)...");
+      community = await fetchCommunity(sources.community, state, errors);
+      console.error(`  Found ${community.length} new community item(s)`);
+    }
+
+    const extraErrors = errors.filter(
+      (e) => e.startsWith("Papers") || e.startsWith("Community"),
+    );
+    const extraFeed = {
+      generatedAt: new Date().toISOString(),
+      lookbackHours: {
+        papers: PAPERS_LOOKBACK_HOURS,
+        community: COMMUNITY_LOOKBACK_HOURS,
+      },
+      papers,
+      community,
+      stats: { papers: papers.length, communityItems: community.length },
+      errors: extraErrors.length > 0 ? extraErrors : undefined,
+    };
+    await writeFile(
+      join(SCRIPT_DIR, "..", "feed-extra.json"),
+      JSON.stringify(extraFeed, null, 2),
+    );
+    console.error(
+      `  feed-extra.json: ${papers.length} papers, ${community.length} community items`,
+    );
   }
 
   // Save dedup state
