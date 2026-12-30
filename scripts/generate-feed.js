@@ -4,21 +4,21 @@
 // Follow Builders — Central Feed Generator
 // ============================================================================
 // Runs on GitHub Actions (daily at 6am UTC) to fetch content and publish
-// feed-x.json, feed-blogs.json, and feed-extra.json (feed-extra.json holds
-// the papers + community sections).
-// NOTE: the podcast stage is currently DISABLED (commented out in main()), so
-// feed-podcasts.json is no longer refreshed and POD2TXT_API_KEY is not
-// required. Search for "PODCASTS DISABLED" to restore it.
+// feed-x.json, feed-podcasts.json, feed-blogs.json, and feed-extra.json
+// (feed-extra.json holds the papers + community sections).
+//
+// Podcasts: transcripts come from each RSS feed's own <podcast:transcript> tag
+// (Podcasting 2.0) or, as a last resort, the episode's show notes. POD2TXT_API_KEY
+// is OPTIONAL — when it is set, pod2txt is tried first for better transcripts.
 //
 // Deduplication: tracks previously seen tweet IDs, episode GUIDs, and article
 // URLs in state-feed.json so content is never repeated across runs.
 //
-// Usage: node generate-feed.js [--tweets-only | --blogs-only | --papers-only
-//                              | --community-only | --extra-only]
-//                              (--podcasts-only is a no-op while disabled)
+// Usage: node generate-feed.js [--tweets-only | --podcasts-only | --blogs-only
+//                              | --papers-only | --community-only | --extra-only]
 // Env vars needed: X_BEARER_TOKEN
-// Env vars not needed while podcasts are disabled: POD2TXT_API_KEY
-// Env vars optional: GITHUB_TOKEN (raises the GitHub API rate limit for the
+// Env vars optional: POD2TXT_API_KEY (better podcast transcripts),
+//                    GITHUB_TOKEN (raises the GitHub API rate limit for the
 //                    release feed; unauthenticated requests also work)
 // ============================================================================
 
@@ -36,6 +36,19 @@ const RSS_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const TWEET_LOOKBACK_HOURS = 24;
 const PODCAST_LOOKBACK_HOURS = 336; // 14 days — podcasts publish weekly/biweekly, not daily
+// Show notes are the last-resort podcast fallback (no pod2txt key and no
+// <podcast:transcript> in the feed); capped so a long HTML blurb cannot
+// dominate the feed.
+const MAX_SHOW_NOTES_CHARS = 8000;
+// <podcast:transcript> payload types we can convert, best first.
+const TRANSCRIPT_TYPE_PRIORITY = [
+  "text/html",
+  "text/vtt",
+  "application/x-subrip",
+  "application/srt",
+  "text/plain",
+  "application/json",
+];
 const BLOG_LOOKBACK_HOURS = 72;
 const MAX_TWEETS_PER_USER = 3;
 const MAX_ARTICLES_PER_BLOG = 3;
@@ -159,13 +172,13 @@ function parseRssFeed(xml) {
     const titleMatch =
       block.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/) ||
       block.match(/<title>([\s\S]*?)<\/title>/);
-    const title = titleMatch ? titleMatch[1].trim() : "Untitled";
+    const title = titleMatch ? decodeXmlText(titleMatch[1].trim()) : "Untitled";
 
     // Extract GUID (unique episode identifier), stripping CDATA wrapper if present
     const guidMatch =
       block.match(/<guid[^>]*><!\[CDATA\[([\s\S]*?)\]\]><\/guid>/) ||
       block.match(/<guid[^>]*>([\s\S]*?)<\/guid>/);
-    const guid = guidMatch ? guidMatch[1].trim() : null;
+    const guid = guidMatch ? decodeXmlText(guidMatch[1].trim()) : null;
 
     // Extract publish date
     const pubDateMatch = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
@@ -175,10 +188,44 @@ function parseRssFeed(xml) {
 
     // Extract episode link (for the feed output URL)
     const linkMatch = block.match(/<link>([\s\S]*?)<\/link>/);
-    const link = linkMatch ? linkMatch[1].trim() : null;
+    const link = linkMatch ? decodeXmlText(linkMatch[1].trim()) : null;
+
+    // Podcasting 2.0 transcripts: <podcast:transcript url="..." type="..." />.
+    // A single item can carry several (different formats and languages).
+    const transcripts = [];
+    const transcriptRegex = /<podcast:transcript\b([^>]*)>/gi;
+    let transcriptMatch;
+    while ((transcriptMatch = transcriptRegex.exec(block)) !== null) {
+      const attrs = transcriptMatch[1];
+      const url = (attrs.match(/\burl="([^"]+)"/) || [])[1];
+      if (!url) continue;
+      transcripts.push({
+        url: decodeXmlText(url),
+        type: ((attrs.match(/\btype="([^"]+)"/) || [])[1] || "").toLowerCase(),
+        language: (attrs.match(/\blanguage="([^"]+)"/) || [])[1] || "",
+        rel: (attrs.match(/\brel="([^"]+)"/) || [])[1] || "",
+      });
+    }
+
+    // Show notes: the keyless last-resort content source.
+    const descMatch =
+      block.match(
+        /<content:encoded><!\[CDATA\[([\s\S]*?)\]\]><\/content:encoded>/i,
+      ) ||
+      block.match(/<content:encoded>([\s\S]*?)<\/content:encoded>/i) ||
+      block.match(/<description><!\[CDATA\[([\s\S]*?)\]\]><\/description>/i) ||
+      block.match(/<description>([\s\S]*?)<\/description>/i);
+    const description = descMatch ? descMatch[1].trim() : null;
 
     if (guid) {
-      episodes.push({ title, guid, publishedAt, link });
+      episodes.push({
+        title,
+        guid,
+        publishedAt,
+        link,
+        transcripts,
+        description,
+      });
     }
   }
   return episodes;
@@ -437,6 +484,114 @@ async function fetchPod2txtTranscript(rssUrl, guid, apiKey) {
   return { error: "Timed out waiting for transcript processing" };
 }
 
+// -- Keyless podcast transcripts (RSS <podcast:transcript>) -------------------
+// Most podcast hosts now publish a transcript URL inside the feed itself
+// (Podcasting 2.0). When pod2txt is unavailable we use that directly — no API
+// key and no extra service — and fall back to the episode's show notes.
+
+// Picks the best <podcast:transcript> entry: a format we can convert, English
+// when several languages are offered, captions preferred over other rels.
+function pickRssTranscript(transcripts) {
+  if (!Array.isArray(transcripts) || transcripts.length === 0) return null;
+  const usable = transcripts.filter(
+    (t) => t.url && TRANSCRIPT_TYPE_PRIORITY.includes(t.type),
+  );
+  if (usable.length === 0) return null;
+  const score = (t) => {
+    let s = TRANSCRIPT_TYPE_PRIORITY.indexOf(t.type);
+    if (t.language && !/^en/i.test(t.language)) s += 100;
+    if (t.rel && t.rel !== "captions") s += 10;
+    return s;
+  };
+  return usable.sort((a, b) => score(a) - score(b))[0];
+}
+
+// Converts a transcript payload (VTT / SRT / HTML / JSON / plain text) into
+// plain text. Rolling captions often repeat a line, so consecutive duplicates
+// are dropped.
+function transcriptToText(raw, type) {
+  if (!raw) return "";
+  const t = (type || "").toLowerCase();
+
+  if (t === "application/json") {
+    try {
+      const data = JSON.parse(raw);
+      const segments = data.segments || data.results || [];
+      return segments
+        .map((s) => {
+          const body = (s.body || s.text || "").trim();
+          const speaker = (s.speaker || s.speakerName || "").trim();
+          return speaker ? `${speaker}: ${body}` : body;
+        })
+        .filter(Boolean)
+        .join("\n")
+        .trim();
+    } catch {
+      return "";
+    }
+  }
+
+  if (t === "text/html") return htmlToText(raw);
+
+  if (t === "text/vtt" || t === "application/x-subrip" || t === "application/srt") {
+    const lines = raw
+      .replace(/^WEBVTT[^\n]*\n?/i, "")
+      .split(/\r?\n/)
+      .map((line) =>
+        line
+          .replace(/<v\s+([^>]+)>/gi, "$1: ") // keep speaker names
+          .replace(/<\d{2}:\d{2}:\d{2}\.\d{3}>/g, " ") // inline timestamps
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim(),
+      )
+      .filter((line) => {
+        if (!line) return false;
+        if (/^\d+$/.test(line)) return false; // SRT cue numbers
+        if (/-->/.test(line)) return false; // cue timing lines
+        if (/^NOTE\b/.test(line)) return false; // VTT comments
+        if (/^(Kind|Language):/i.test(line)) return false; // VTT metadata
+        return true;
+      });
+    const deduped = [];
+    for (const line of lines) {
+      if (deduped[deduped.length - 1] !== line) deduped.push(line);
+    }
+    return deduped.join(" ").replace(/\s+/g, " ").trim();
+  }
+
+  return raw.trim();
+}
+
+// Fetches and converts an episode's own <podcast:transcript>. Keyless.
+async function fetchRssTranscript(episode) {
+  const picked = pickRssTranscript(episode.transcripts);
+  if (!picked) return { error: "no usable <podcast:transcript> in RSS" };
+
+  try {
+    const res = await fetch(picked.url, {
+      headers: {
+        "User-Agent": RSS_USER_AGENT,
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!res.ok) {
+      return { error: `transcript HTTP ${res.status} (${picked.type})` };
+    }
+    const raw = await res.text();
+    const transcript = transcriptToText(raw, picked.type);
+    if (transcript.length < 200) {
+      return {
+        error: `transcript too short (${transcript.length} chars, ${picked.type})`,
+      };
+    }
+    return { transcript, transcriptType: picked.type };
+  } catch (err) {
+    return { error: `transcript fetch failed: ${err.message}` };
+  }
+}
+
 // Main podcast fetching function. For each podcast:
 // 1. Fetches the RSS feed to discover episodes
 // 2. Filters by lookback window and dedup
@@ -519,52 +674,87 @@ async function fetchPodcastContent(podcasts, apiKey, state, errors) {
     console.error(`    - "${v.title}" published=${v.publishedAt || "unknown"}`);
   }
 
-  // Step 3: Try each candidate until we get a transcript from pod2txt
+  // Step 3: Try each candidate until we get usable content. Sources, in order:
+  // pod2txt (only when POD2TXT_API_KEY is set), the episode's own
+  // <podcast:transcript> from the RSS feed (keyless), then the show notes.
   for (const selected of withinWindow) {
-    console.error(`    Fetching transcript for "${selected.title}"...`);
+    console.error(`    Fetching content for "${selected.title}"...`);
 
-    const result = await fetchPod2txtTranscript(
-      selected.podcast.rssUrl,
-      selected.guid,
-      apiKey,
-    );
+    let result = null;
+    let transcriptSource = null;
+
+    if (apiKey) {
+      result = await fetchPod2txtTranscript(
+        selected.podcast.rssUrl,
+        selected.guid,
+        apiKey,
+      );
+      if (result.transcript) transcriptSource = "pod2txt";
+    }
+
+    if (!result || !result.transcript) {
+      const rssResult = await fetchRssTranscript(selected);
+      if (rssResult.transcript) {
+        result = rssResult;
+        transcriptSource = "rss-transcript";
+      } else if (selected.description) {
+        const notes = htmlToText(selected.description).slice(
+          0,
+          MAX_SHOW_NOTES_CHARS,
+        );
+        if (notes.length >= 200) {
+          result = { transcript: notes };
+          transcriptSource = "show-notes";
+        } else {
+          result = {
+            error: `${rssResult.error}; show notes too short (${notes.length} chars)`,
+          };
+        }
+      } else {
+        result = {
+          error: rssResult.error || "no transcript and no show notes",
+        };
+      }
+    }
 
     // Mark as seen regardless so we don't retry failed episodes daily
     state.seenVideos[selected.guid] = Date.now();
 
     if (result.error) {
       console.error(
-        `    Transcript error: ${result.error} — skipping to next candidate`,
+        `    Content error: ${result.error} — skipping to next candidate`,
       );
       errors.push(
-        `Podcast: Transcript error for "${selected.title}": ${result.error}`,
+        `Podcast: Content error for "${selected.title}": ${result.error}`,
       );
       continue;
     }
 
     if (!result.transcript) {
       console.error(
-        `    Empty transcript for "${selected.title}" — skipping to next candidate`,
+        `    Empty content for "${selected.title}" — skipping to next candidate`,
       );
       continue;
     }
 
     console.error(
-      `    Selected: "${selected.title}" (transcript: ${result.transcript.length} chars)`,
+      `    Selected: "${selected.title}" (${transcriptSource}, ${result.transcript.length} chars)`,
     );
 
-    // Try to resolve the exact YouTube video URL for this episode. If the
-    // lookup fails (no YouTube channel configured, no title match, network
-    // error), fall back to the channel URL so the feed still works.
+    // Prefer the exact YouTube video URL; otherwise use the episode's own page
+    // from the RSS feed. The channel URL is a last resort — the digest must
+    // never link to a channel page.
     const youtubeUrl = await findYouTubeEpisodeUrl(
       selected.podcast.url,
       selected.title,
     );
     if (youtubeUrl) {
       console.error(`    Matched YouTube episode URL: ${youtubeUrl}`);
+    } else if (selected.link) {
+      console.error(`    No YouTube match — using episode link: ${selected.link}`);
     } else {
       console.error(
-        `    No YouTube episode match found — falling back to channel URL`,
+        `    No YouTube match and no episode link — using channel URL`,
       );
     }
 
@@ -574,14 +764,15 @@ async function fetchPodcastContent(podcasts, apiKey, state, errors) {
         name: selected.podcast.name,
         title: selected.title,
         guid: selected.guid,
-        url: youtubeUrl || selected.podcast.url,
+        url: youtubeUrl || selected.link || selected.podcast.url,
         publishedAt: selected.publishedAt,
         transcript: result.transcript,
+        transcriptSource,
       },
     ];
   }
 
-  console.error(`    No candidates had transcripts available`);
+  console.error(`    No candidates had usable content`);
   return [];
 }
 
@@ -1374,17 +1565,37 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = API_TIMEOUT_MS) {
   return fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
 }
 
-// Decodes the handful of XML entities arXiv titles/abstracts contain.
+// Decodes the XML entities that show up in feed titles, links and arXiv text:
+// the named ones plus numeric (&#8217;) and hexadecimal (&#x2014;) references.
 // &amp; is decoded last so already-decoded text is not decoded twice.
 function decodeXmlText(s) {
   return (s || "")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&rsquo;|&lsquo;/g, "'")
+    .replace(/&ldquo;|&rdquo;/g, '"')
+    .replace(/&mdash;/g, "—")
+    .replace(/&ndash;/g, "–")
+    .replace(/&hellip;/g, "…")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => safeCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => safeCodePoint(parseInt(dec, 10)))
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+// Turns a numeric character reference into a character, or drops it when the
+// code point is out of range (some feeds contain bogus references).
+function safeCodePoint(code) {
+  if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return "";
+  try {
+    return String.fromCodePoint(code);
+  } catch {
+    return "";
+  }
 }
 
 // Optional per-source keyword gate (array of regex strings, case-insensitive,
@@ -1790,24 +2001,21 @@ async function main() {
     communityOnly ||
     extraOnly;
   const runTweets = tweetsOnly || !anyOnly;
-  // PODCASTS DISABLED: podcast fetching is turned off, so a run no longer needs
-  // POD2TXT_API_KEY and feed-podcasts.json is left untouched.
-  // To restore: set this back to `podcastsOnly || !anyOnly` and uncomment the
-  // "Fetch podcasts" block further down in main().
-  const runPodcasts = false;
+  const runPodcasts = podcastsOnly || !anyOnly;
   const runBlogs = blogsOnly || !anyOnly;
   const runPapers = papersOnly || extraOnly || !anyOnly;
   const runCommunity = communityOnly || extraOnly || !anyOnly;
 
   const xBearerToken = process.env.X_BEARER_TOKEN;
-  // PODCASTS DISABLED: the pod2txt key is no longer read.
-  // const pod2txtKey = process.env.POD2TXT_API_KEY;
+  // Optional: without it the podcast stage uses the transcripts and show notes
+  // published in each RSS feed, so a missing key is no longer fatal.
+  const pod2txtKey = process.env.POD2TXT_API_KEY;
 
-  // PODCASTS DISABLED: this gate is commented out together with the stage.
-  // if (runPodcasts && !pod2txtKey) {
-  //   console.error("POD2TXT_API_KEY not set");
-  //   process.exit(1);
-  // }
+  if (runPodcasts && !pod2txtKey) {
+    console.error(
+      "POD2TXT_API_KEY not set — using RSS transcripts / show notes for podcasts",
+    );
+  }
   if (runTweets && !xBearerToken) {
     console.error("X_BEARER_TOKEN not set");
     process.exit(1);
@@ -1861,35 +2069,32 @@ async function main() {
   }
 
   // Fetch podcasts
-  // PODCASTS DISABLED (2026-12-30): the whole stage is commented out so a run
-  // only needs X_BEARER_TOKEN. Restore by uncommenting this block, the
-  // `runPodcasts` line and the POD2TXT_API_KEY gate above.
-  // if (runPodcasts) {
-  //   console.error("Fetching podcast content (RSS + pod2txt)...");
-  //   const podcasts = await fetchPodcastContent(
-  //     sources.podcasts,
-  //     pod2txtKey,
-  //     state,
-  //     errors,
-  //   );
-  //   console.error(`  Found ${podcasts.length} new episodes`);
-  //
-  //   const podcastFeed = {
-  //     generatedAt: new Date().toISOString(),
-  //     lookbackHours: PODCAST_LOOKBACK_HOURS,
-  //     podcasts,
-  //     stats: { podcastEpisodes: podcasts.length },
-  //     errors:
-  //       errors.filter((e) => e.startsWith("Podcast")).length > 0
-  //         ? errors.filter((e) => e.startsWith("Podcast"))
-  //         : undefined,
-  //   };
-  //   await writeFile(
-  //     join(SCRIPT_DIR, "..", "feed-podcasts.json"),
-  //     JSON.stringify(podcastFeed, null, 2),
-  //   );
-  //   console.error(`  feed-podcasts.json: ${podcasts.length} episodes`);
-  // }
+  if (runPodcasts) {
+    console.error("Fetching podcast content (RSS transcripts / pod2txt)...");
+    const podcasts = await fetchPodcastContent(
+      sources.podcasts,
+      pod2txtKey,
+      state,
+      errors,
+    );
+    console.error(`  Found ${podcasts.length} new episodes`);
+
+    const podcastFeed = {
+      generatedAt: new Date().toISOString(),
+      lookbackHours: PODCAST_LOOKBACK_HOURS,
+      podcasts,
+      stats: { podcastEpisodes: podcasts.length },
+      errors:
+        errors.filter((e) => e.startsWith("Podcast")).length > 0
+          ? errors.filter((e) => e.startsWith("Podcast"))
+          : undefined,
+    };
+    await writeFile(
+      join(SCRIPT_DIR, "..", "feed-podcasts.json"),
+      JSON.stringify(podcastFeed, null, 2),
+    );
+    console.error(`  feed-podcasts.json: ${podcasts.length} episodes`);
+  }
 
   // Fetch blog posts
   if (runBlogs && sources.blogs && sources.blogs.length > 0) {

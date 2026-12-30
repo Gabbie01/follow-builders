@@ -324,7 +324,9 @@ cd ${CLAUDE_SKILL_DIR}/scripts && node prepare-digest.js 2>/dev/null
 
 The script outputs a single JSON blob with everything you need:
 - `config` — user's language and delivery preferences
-- `podcasts` — podcast episodes with full transcripts
+- `podcasts` — podcast episodes with a `transcript` and a `transcriptSource`
+  (`pod2txt` | `rss-transcript` | `show-notes`); `show-notes` means the feed
+  published no transcript, only the episode description
 - `x` — builders with their recent tweets (text, URLs, bios)
 - `blogs` — official blog posts with extracted article text
 - `papers` — new papers (arXiv categories + Hugging Face Daily Papers) with abstracts
@@ -375,6 +377,9 @@ Read the prompts from the `prompts` field in the JSON:
 **Podcast (process third):** The `podcasts` array has at most 1 episode. If present:
 1. Summarize its `transcript` using `prompts.summarize_podcast`
 2. Use `name`, `title`, and `url` from the JSON object — NOT from the transcript
+3. Check `transcriptSource`: when it is `show-notes`, follow the show-notes rules
+   in `prompts.summarize_podcast` (shorter, no invented quotes, say it is based
+   on show notes)
 
 **Papers (process fourth):** The `papers` array has at most 10 papers:
 1. Summarize each abstract (`content`) using `prompts.summarize_papers`

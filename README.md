@@ -83,6 +83,13 @@ These are plain English instructions, not code. Changes take effect on the next 
 - [The MAD Podcast with Matt Turck](https://www.youtube.com/@DataDrivenNYC)
 - [AI & I by Every](https://www.youtube.com/playlist?list=PLuMcoKK9mKgHtW_o9h5sGO2vXrffKHwJL)
 
+> No API key is needed for podcasts. Each episode's content is taken from the
+> transcript its RSS feed already publishes (`<podcast:transcript>`, Podcasting
+> 2.0) — Latent Space and AI & I by Every provide one — and otherwise from the
+> episode's show notes, with `transcriptSource` recording which one was used.
+> `POD2TXT_API_KEY` is optional: when set, pod2txt is tried first for higher
+> quality transcripts.
+
 ### AI Builders on X (28)
 [Andrej Karpathy](https://x.com/karpathy), [Swyx](https://x.com/swyx), [Josh Woodward](https://x.com/joshwoodward), [Boris Cherny](https://x.com/bcherny), [Thibault Sottiaux](https://x.com/thsottiaux), [Peter Yang](https://x.com/petergyang), [Nan Yu](https://x.com/thenanyu), [Madhu Guru](https://x.com/realmadhuguru), [Amanda Askell](https://x.com/AmandaAskell), [Cat Wu](https://x.com/_catwu), [Thariq](https://x.com/trq212), [Google Labs](https://x.com/GoogleLabs), [Amjad Masad](https://x.com/amasad), [Guillermo Rauch](https://x.com/rauchg), [Alex Albert](https://x.com/alexalbert__), [Aaron Levie](https://x.com/levie), [Ryo Lu](https://x.com/ryolu_), [Garry Tan](https://x.com/garrytan), [Matt Turck](https://x.com/mattturck), [Zara Zhang](https://x.com/zarazhangrui), [Nikunj Kothari](https://x.com/nikunj), [Peter Steinberger](https://x.com/steipete), [Dan Shipper](https://x.com/danshipper), [Aditya Agarwal](https://x.com/adityaag), [Sam Altman](https://x.com/sama), [Claude](https://x.com/claudeai), [Andrew Ng](https://x.com/AndrewYNg), [Yann LeCun](https://x.com/ylecun)
 
@@ -151,16 +158,18 @@ That's it. No API keys needed to *read* a published feed. All content (blog arti
 transcripts + X/Twitter posts + paper abstracts + community signals) is fetched by this repo's
 GitHub Actions and updated daily.
 
-> **Generating the feeds in this fork** does need two GitHub Actions secrets:
-> `X_BEARER_TOKEN` (an X API v2 app-only bearer token from developer.x.com) and
-> `POD2TXT_API_KEY` (from pod2txt.vercel.app). The scheduled `all` run aborts before writing
-> anything if either is missing; the `blogs-only`, `papers-only`, `community-only` and
-> `extra-only` modes need no keys and can be triggered manually from the Actions tab.
+> **Generating the feeds in this fork** needs one GitHub Actions secret: `X_BEARER_TOKEN`
+> (an X API v2 app-only bearer token from developer.x.com). The scheduled `all` run aborts
+> before writing anything if it is missing. `POD2TXT_API_KEY` (from pod2txt.vercel.app) is
+> optional and only improves podcast transcripts. The `podcasts-only`, `blogs-only`,
+> `papers-only`, `community-only` and `extra-only` modes need no keys at all and can be
+> triggered manually from the Actions tab.
 
 ## How It Works
 
 1. This repo's GitHub Actions update the feeds daily with the latest content from all sources
-   (blog articles via RSS/web scraping, YouTube transcripts via pod2txt, X/Twitter via
+   (blog articles via RSS/web scraping, podcast transcripts from each feed's own
+   `<podcast:transcript>` tag or pod2txt when a key is set, X/Twitter via
    official API, papers via the arXiv API and the Hugging Face Daily Papers API, community
    signals via the Hacker News Algolia API and the GitHub REST API)
 2. Your agent fetches the feed — one HTTP request, no API keys

@@ -2,8 +2,9 @@
   "podcasts": [
     {
       "name": "Latent Space",
-      "rssUrl": "https://pod2txt.vercel.app/api/feed?url=https://api.substack.com/feed/podcast/1084089.rss",
-      "url": "https://www.youtube.com/@LatentSpacePod"
+      "rssUrl": "https://api.substack.com/feed/podcast/1084089.rss",
+      "url": "https://www.youtube.com/@LatentSpacePod",
+      "note": "直连 Substack 源（原先走 pod2txt 代理）。该源自带 <podcast:transcript>（beehiiv VTT）与 content:encoded，无需任何 API key。"
     },
     {
       "name": "Training Data",

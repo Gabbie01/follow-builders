@@ -74,6 +74,11 @@ Skill 使用纯文本 prompt 文件来控制内容的摘要方式。你可以通
 - [The MAD Podcast with Matt Turck](https://www.youtube.com/@DataDrivenNYC)
 - [AI & I by Every](https://www.youtube.com/playlist?list=PLuMcoKK9mKgHtW_o9h5sGO2vXrffKHwJL)
 
+> 播客不需要任何 API key。单集内容优先取自 RSS 源自带的字幕（`<podcast:transcript>`，
+> Podcasting 2.0）—— Latent Space 与 AI & I by Every 提供字幕；其余源退回节目简介
+> （show notes），并用 `transcriptSource` 字段标明实际来源。`POD2TXT_API_KEY` 为可选：
+> 配了会优先用 pod2txt 获取质量更好的转录。
+
 ### X 上的 AI 建造者（28位）
 [Andrej Karpathy](https://x.com/karpathy), [Swyx](https://x.com/swyx), [Josh Woodward](https://x.com/joshwoodward), [Boris Cherny](https://x.com/bcherny), [Thibault Sottiaux](https://x.com/thsottiaux), [Peter Yang](https://x.com/petergyang), [Nan Yu](https://x.com/thenanyu), [Madhu Guru](https://x.com/realmadhuguru), [Amanda Askell](https://x.com/AmandaAskell), [Cat Wu](https://x.com/_catwu), [Thariq](https://x.com/trq212), [Google Labs](https://x.com/GoogleLabs), [Amjad Masad](https://x.com/amasad), [Guillermo Rauch](https://x.com/rauchg), [Alex Albert](https://x.com/alexalbert__), [Aaron Levie](https://x.com/levie), [Ryo Lu](https://x.com/ryolu_), [Garry Tan](https://x.com/garrytan), [Matt Turck](https://x.com/mattturck), [Zara Zhang](https://x.com/zarazhangrui), [Nikunj Kothari](https://x.com/nikunj), [Peter Steinberger](https://x.com/steipete), [Dan Shipper](https://x.com/danshipper), [Aditya Agarwal](https://x.com/adityaag), [Sam Altman](https://x.com/sama), [Claude](https://x.com/claudeai), [Andrew Ng](https://x.com/AndrewYNg), [Yann LeCun](https://x.com/ylecun)
 
@@ -130,11 +135,11 @@ cd ~/.claude/skills/follow-builders/scripts && npm install
 
 仅此而已。**读取**已发布的 feed 不需要任何 API key。所有内容（博客文章 + YouTube 字幕 + X/Twitter 帖子 + 论文摘要 + 社区信号）由本仓库的 GitHub Actions 每日抓取更新。
 
-> **在本 fork 中自己生成 feed** 需要两个 GitHub Actions secrets：`X_BEARER_TOKEN`（X API v2 的 App-only Bearer Token，来自 developer.x.com）与 `POD2TXT_API_KEY`（来自 pod2txt.vercel.app）。缺任意一个，定时的 `all` 模式会在写任何文件之前直接退出；`blogs-only`、`papers-only`、`community-only`、`extra-only` 四种模式不需要任何 key，可在 Actions 页面手动触发。
+> **在本 fork 中自己生成 feed** 只需要一个 GitHub Actions secret：`X_BEARER_TOKEN`（X API v2 的 App-only Bearer Token，来自 developer.x.com）。缺它时，定时的 `all` 模式会在写任何文件之前直接退出。`POD2TXT_API_KEY`（来自 pod2txt.vercel.app）是可选的，只用于提升播客转录质量。`podcasts-only`、`blogs-only`、`papers-only`、`community-only`、`extra-only` 五种模式完全不需要 key，可在 Actions 页面手动触发。
 
 ## 工作原理
 
-1. 本仓库的 GitHub Actions 每日更新 feed，抓取所有信息源的最新内容（博客文章通过 RSS/网页抓取，YouTube 字幕通过 pod2txt，X/Twitter 通过官方 API，论文通过 arXiv API 与 Hugging Face Daily Papers API，社区信号通过 Hacker News Algolia API 与 GitHub REST API）
+1. 本仓库的 GitHub Actions 每日更新 feed，抓取所有信息源的最新内容（博客文章通过 RSS/网页抓取，播客字幕取自各源 RSS 自带的 `<podcast:transcript>`（配置了 key 时优先用 pod2txt），X/Twitter 通过官方 API，论文通过 arXiv API 与 Hugging Face Daily Papers API，社区信号通过 Hacker News Algolia API 与 GitHub REST API）
 2. 你的 agent 获取 feed——一次 HTTP 请求，不需要 API key
 3. 你的 agent 根据你的偏好将原始内容重新混编为易消化的摘要
 4. 摘要推送到你的通讯工具（或直接在聊天中显示）

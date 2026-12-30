@@ -2,8 +2,7 @@ name: Generate Feeds
 
 on:
   schedule:
-    # All feeds (tweets, blogs, papers, community): once daily at 6:17am UTC
-    # Podcasts are disabled for now (see scripts/generate-feed.js, "PODCASTS DISABLED").
+    # All feeds (tweets, podcasts, blogs, papers, community): once daily at 6:17am UTC
     - cron: '17 6 * * *'
   workflow_dispatch:
     inputs:
@@ -15,8 +14,7 @@ on:
         options:
           - all
           - tweets-only
-          # Podcasts are disabled for now.
-          # - podcasts-only
+          - podcasts-only
           - blogs-only
           - papers-only
           - community-only
@@ -41,8 +39,9 @@ jobs:
       - name: Generate feeds
         env:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
-          # Podcasts are disabled for now, so POD2TXT_API_KEY is not needed.
-          # POD2TXT_API_KEY: ${{ secrets.POD2TXT_API_KEY }}
+          # Optional. Without it podcasts use the transcripts / show notes that
+          # each RSS feed already publishes.
+          POD2TXT_API_KEY: ${{ secrets.POD2TXT_API_KEY }}
           # Built-in token: only used to raise the GitHub Releases API rate limit.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

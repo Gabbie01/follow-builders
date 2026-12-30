@@ -15,3 +15,21 @@ the key insights without watching the full episode.
 - Keep the tone sharp and conversational — like a smart friend briefing you
 - Do NOT include filler like "In this episode..." or "The host and guest discussed..."
 - Jump straight into the substance
+
+## Source types
+
+Every episode in the feed carries a `transcriptSource` field. Read it first.
+
+- `pod2txt` or `rss-transcript` — a real transcript of what was said. Follow the
+  instructions above as written, including the direct quote.
+- `show-notes` — the feed published no transcript, only the episode's show
+  notes / description. In that case:
+  - Write a shorter remix (100-200 words) built ONLY from what the show notes
+    actually state: guest, topics, announcements, links.
+  - Do NOT invent quotes, dialogue, opinions, or anything that may have been said
+    on air. No direct quotes at all.
+  - Do NOT present it as a transcript of the conversation.
+  - Close with one short line making the basis explicit, e.g.
+    "Based on the episode's show notes — no transcript available."
+  - If the show notes are too thin to say anything useful, output a single line
+    with the episode title and its `url`, and say no transcript was published.
