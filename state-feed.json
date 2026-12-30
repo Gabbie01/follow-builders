@@ -170,7 +170,31 @@
     "e99086a2-f9bf-11f1-a9e9-f3ff43f922e4": 1798266406482,
     "01a2998b-bd11-7040-aaf7-4217ccff715f": 1798352807576,
     "47be3e7c-bcd9-42cc-bbb3-0c53c64baaaa": 1798439837488,
-    "9ef83774-02fa-4678-a61c-fff9dc88f6e3": 1798525701000
+    "9ef83774-02fa-4678-a61c-fff9dc88f6e3": 1798525701000,
+    "01a2c1c0-c9e7-7d68-8ce3-961d751cd86e": 1798631965377
   },
-  "seenArticles": {}
+  "seenArticles": {
+    "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/": 1798631924727,
+    "https://blog.google/innovation-and-ai/technology/ai/google-announcements-recap-2026/": 1798631928885,
+    "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026/": 1798631929876,
+    "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027/": 1798631930376,
+    "https://news.mit.edu/2026/mit-cop31-progress-beyond-negotiating-table-1224": 1798631937785,
+    "https://news.mit.edu/2026/samuel-madden-named-eecs-department-head-1223": 1798631938287,
+    "https://arxiv.org/abs/2612.47187": 1798631946884,
+    "https://arxiv.org/abs/2612.47136": 1798631946884,
+    "https://huggingface.co/papers/2612.44245": 1798631946884,
+    "https://arxiv.org/abs/2612.47170": 1798631946884,
+    "https://arxiv.org/abs/2612.47121": 1798631946884,
+    "https://arxiv.org/abs/2612.47176": 1798631946884,
+    "https://huggingface.co/papers/2612.45409": 1798631946884,
+    "https://arxiv.org/abs/2612.47164": 1798631946884,
+    "https://arxiv.org/abs/2612.47105": 1798631946884,
+    "https://www.fredgao.com/p/inside-the-mind-of-a-deepseek-engineer": 1798631954110,
+    "https://github.com/ggml-org/llama.cpp/releases/tag/b13815": 1798631954110,
+    "https://osano.ai/words/anthropic-is-evil": 1798631954110,
+    "https://github.com/vllm-project/vllm/releases/tag/v0.36.0": 1798631954110,
+    "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html": 1798631954110,
+    "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner": 1798631954110,
+    "https://emeraldbook.org/news/dec-2526-2/": 1798631954110
+  }
 }

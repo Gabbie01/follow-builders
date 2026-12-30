@@ -1,0 +1,259 @@
+{
+  "generatedAt": "2026-12-30T11:59:14.110Z",
+  "lookbackHours": {
+    "papers": 96,
+    "community": 48
+  },
+  "papers": [
+    {
+      "source": "paper",
+      "name": "arXiv cs.AI",
+      "title": "Bridging Perceptual and Analytic Dynamics via Function Alignment",
+      "url": "https://arxiv.org/abs/2612.47187",
+      "publishedAt": "2026-12-29T18:59:37Z",
+      "authors": [
+        "Yuxuan Wu",
+        "Gus Xia"
+      ],
+      "paperId": "2612.47187",
+      "category": "cs.LG",
+      "content": "Human modeling of complex processes often involves multiple representations that capture different aspects of the same underlying reality. Information available in one representation can help us predict how another will evolve. Many approaches exploit this relationship by mapping the representations into a shared space and predicting their evolution with a single model. Yet the predictive functions best suited to these representations may differ considerably in their structure and inductive biases. We study how to preserve these functions while sharing information across representations. We consider two temporally paired representations of a physical process: high-dimensional perceptual observations and analytic states that capture physical regularities. We learn the perceptual dynamics from data and specify the analytic dynamics through explicit rules. We propose bidirectional function alignment, coupling the two predictors through independently trained adapters. Each adapter allows one predictor to use the other's history to correct errors it would otherwise make in isolation. Given an initial sequence of paired observations and states, the two predictors generate their respective trajectories without further observations. Each prediction then becomes part of the history on which both predictors rely. We analyze when a shared feature space constrains joint prediction and how errors propagate through this feedback loop. Across four settings ranging from controlled simulations to real-world storm nowcasting, the aligned predictors achieve lower mean and final-step errors in both domains than two unified baselines. By disabling each direction in turn, we show that a predictor can benefit from the corrections it supplies. We call for a broader view of multimodal alignment that encompasses both the representations of a process and the functions that predict its evolution."
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.CL",
+      "title": "Grounding Video Understanding in 4D Motion Evidence",
+      "url": "https://arxiv.org/abs/2612.47136",
+      "publishedAt": "2026-12-29T18:35:23Z",
+      "authors": [
+        "Xuejun Zhang",
+        "Jiateng Liu",
+        "Jeonghwan Kim",
+        "Cheng Qian",
+        "Jiarui Yao",
+        "Hui Ren",
+        "Heng Ji"
+      ],
+      "paperId": "2612.47136",
+      "category": "cs.CV",
+      "content": "Despite recent advances in video understanding, vision-language models (VLMs) still struggle to understand and reason about motion. A key challenge is establishing how a scene changes across frames and connecting those dynamics to the objects and events referenced by a question. To address this challenge, we propose a training-free framework that grounds video understanding in motion evidence from a frozen 4D perception model. Our query grounding localizes the relevant objects over time, while object-initialized point tracking establishes correspondences across frames. These correspondences support measuring the motion of these objects and how it changes over the video. We further incorporate camera motion and organize these complementary observations into query-grounded motion evidence. By connecting geometric measurements to the objects and events in the question, this evidence provides VLMs with an explicit basis for motion reasoning alongside the video's visual context. Experiments across five video benchmarks and five VLMs demonstrate substantial gains in motion understanding and reasoning, outperforming visual prompting and supervised fine-tuning on average. Averaged over these models, accuracy increases from 31.27% to 40.15% on TOMATO, and macro AP on CameraBench increases from 33.70% to 60.21%. Further analyses show that explicit directional meaning and quantitative magnitude are complementary, highlighting the importance of how geometric information is organized for language-based reasoning. The project page is available at https://xuejunzhang2002.github.io/4d-motion-evidence/"
+    },
+    {
+      "source": "paper",
+      "name": "Hugging Face Daily Papers",
+      "title": "When Agents Can Rewrite Model Weights",
+      "url": "https://huggingface.co/papers/2612.44245",
+      "publishedAt": "2026-12-30T00:00:00.000Z",
+      "authors": [
+        "Yutao Sun",
+        "Yue Xu",
+        "Mingshuai Chen",
+        "Tiancheng Zhao"
+      ],
+      "paperId": "2612.44245",
+      "category": "",
+      "upvotes": 71,
+      "githubRepo": "https://github.com/Xxxxxsun/weight-space-programming",
+      "content": "Can an LLM agent improve a model's performance by directly editing its weights? Testing coding agents without gradients, we found improving reasoning difficult: fixing a repetition bug accounted for much of a previously reported gain on MATH-500. Agents had more success controlling reply format, repairing training faults and restructuring architectures. GPT-6.3 achieved 95.6% mean compliance across five output rules, and across twelve damaged RL runs recovered 78.2% of the lost score, compared with 23.5% for a fixed script. In an 800M model, editing about a thousand weights nearly eliminated post-answer restarts. This ability emerged only in recent months: an earlier frontier model (GPT-5.6) failed almost completely without gradients. Directly editing a model's weights could now offer a third way to steer training, alongside data engineering and algorithm design. The sheer number of weights changing at each step has long put this beyond human reach; agent teams could monitor behaviours, trace failures to specific weights and repair them as the model learns."
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.AI",
+      "title": "Selection Regret: Validating Automatic Evaluators for Robot Policies",
+      "url": "https://arxiv.org/abs/2612.47170",
+      "publishedAt": "2026-12-29T18:53:44Z",
+      "authors": [
+        "Dongda Li",
+        "Senem Velipasalar"
+      ],
+      "paperId": "2612.47170",
+      "category": "cs.RO",
+      "content": "Automatic evaluators choose which robot policy to deploy, yet they are validated by rank correlation with real-robot success over three to eight policies. A rank correlation does not say whether the evaluator's top pick is the best policy or what a wrong pick costs. We introduce a decision-level audit. It reports the pick, its selection regret (how much worse the pick is than the best policy under a human reference), and the uncertainty of both the regret and the reference. We apply it to eight open-weight evaluator configurations on two real-robot benchmarks. On ArmnetBench, two evaluators whose rank-correlation intervals overlap (+0.52 and +0.43) pick the winner and a policy 12.5 success points worse. Neither correlation is significant under an exact permutation test, and counting suboptimal rollouts as successes swaps them and keeps both picks. A scorer that prefers shorter clips detects success better than every evaluator, yet its pick costs 18.2 points. On RoboArena, we use double-blind human comparisons over 5,106 episodes of seven policies. Every evaluator with a positive rank correlation picks the reference winner or a near-tied runner-up when it sees the exterior camera, so these picks cost little. Of 36 published evaluator-reality correlations over four or more policies, 25 cannot rule out zero. Each finding rests on one benchmark, and the RoboArena cost analyses are exploratory. We release the code, the human reference, and a report-card script at https://github.com/dongdongbh/selection-regret."
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.CL",
+      "title": "Democratizing AI Safety Training: A Framework for Federated Inference Guardrail Deployed on Language Models",
+      "url": "https://arxiv.org/abs/2612.47121",
+      "publishedAt": "2026-12-29T18:27:29Z",
+      "authors": [
+        "Akshit Srivastava",
+        "Pin-Yu Chen"
+      ],
+      "paperId": "2612.47121",
+      "category": "cs.LG",
+      "content": "Large Language Models (LLMs) are widely used for distributed inference, where separate instances of the model, each serving their own users, such as LLM-powered devices across a hospital's wards or agents from a multi-agent system. Ideally, each of these instances needs safety guardrails trained centrally on labelled data. However, these data are often inaccessible across deployments due to privacy and data-sharing constraints and dedicated guard models are often too large to run alongside small, locally deployed models. Hence, this paper presents Federated Inference Guardrail (FIG), a framework in which LLM deployments contribute their activation statistics across harmful and benign data classes captured during inference to build a shared guardrail in a closed form and in a single round, without prompt sharing and with no iterative optimizations. Across two model families and three safety tasks, FIG matches a centrally trained probe on all data, improving AUPRC by up to 2.6x over a guardrail built by a single deployment alone, and outperforms dedicated guard models while adding over 40x less latency. Within FIG, adding noise once to the shared statistics comes within 0.015 AUPRC of differentially privacy training (DP-SGD) at a strong privacy, in one round instead of about 1,200 training rounds."
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.LG",
+      "title": "Toner: Improving Muon and AdamW with Input Geometry",
+      "url": "https://arxiv.org/abs/2612.47176",
+      "publishedAt": "2026-12-29T18:55:38Z",
+      "authors": [
+        "Mohamad Amin Mohamadi",
+        "Kaiyue Wen",
+        "Tianhao Wang",
+        "Zhiyuan Li"
+      ],
+      "paperId": "2612.47176",
+      "category": "cs.LG",
+      "content": "In transformers, layer inputs are strongly anisotropic: they have much larger components along a few directions than along the rest. Yet standard pretraining optimizers such as Muon and AdamW do not explicitly account for this input geometry. We introduce Toner, a lightweight preconditioning rule that uses each layer's running input second moment to construct updates in transformed coordinates where layer inputs are better conditioned and map them back to the original weights. Applied to Muon (MuonT), this places inverse powers of the input second moment before and after orthogonalization, paired with weight decay shaped by the outer factor. Although the coordinate derivation uses equal exponents on both sides, the inner and outer factors play distinct roles: the inner factor primarily reorients the update, while the outer factor rescales output changes along each input direction. Decoupling the two exponents to use stronger inner than outer preconditioning works markedly better in practice. The same preconditioning rule extends to AdamW (AdamT) with equal exponents. Across Marin and modded-nanoGPT pretraining, MuonT (up to 1.2B parameters) and AdamT (up to 520M) match or improve on their base optimizers, with larger gains at larger batch sizes. At 1.2B, MuonT saves an estimated 13.0% of tokens at a 4M-token batch while adding under 2% to training time, and 22.5% at an 8M-token batch; at 130M, it beats Muon using one-third fewer updates at the same token budget."
+    },
+    {
+      "source": "paper",
+      "name": "Hugging Face Daily Papers",
+      "title": "YiMu: Direct Your Avatar in Real Time with Versatile Control",
+      "url": "https://huggingface.co/papers/2612.45409",
+      "publishedAt": "2026-12-30T00:00:00.000Z",
+      "authors": [
+        "Yanghao Wang",
+        "Hongrui Wang",
+        "Dong Liang",
+        "Yiling Kuang",
+        "Bowen Dong",
+        "Rongjin Guo",
+        "Leung Ka Chun",
+        "Yunqiao Yang"
+      ],
+      "paperId": "2612.45409",
+      "category": "",
+      "upvotes": 56,
+      "githubRepo": "https://github.com/YiMu-VidGen/YiMu",
+      "content": "Interactive video generation requires models to respond to a sequence of control signals while maintaining temporal coherence. Recent advances in multimodal conditioning and real-time generation have enabled applications ranging from digital human assistants to interactive video editing and film production. We introduce YiMu, a family of models for interactive video generation. The first model in the series, YiMu v1, focuses on real-time audiovisual avatar generation. Given a reference image, a voice reference, and a stream of text instructions, YiMu v1 jointly generates synchronized speech and video. Users can select the avatar's timbre, direct its speech and body movements, specify how it interacts with objects, and edit the scene during generation. We adapt the bidirectional MiniMax-H3 backbone to causal autoregressive generation through two stages of teacher forcing, first on general videos and then on avatar videos with time-aligned annotations for speech, actions, and edits. We use causal ODE distillation for few-step generation and apply windowed distribution matching distillation over long rollouts to reduce error accumulation and narrow the gap between training and inference. Experiments on minute-long interactive scenarios demonstrate competitive visual quality, audiovisual synchronization, and instruction following. With parallel execution and low-precision inference, YiMu v1 streams 768p video at 24 fps with a TTFT of 900 ms. We plan to extend the YiMu family to camera- and action-controlled streaming video generation models."
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.AI",
+      "title": "WoRV-0: Native Robot Control with Memory and Reasoning from Simulated Demonstrations",
+      "url": "https://arxiv.org/abs/2612.47164",
+      "publishedAt": "2026-12-29T18:51:40Z",
+      "authors": [
+        "Suhwan Choi",
+        "Jaeyoon Jung",
+        "Seonghu Jeon",
+        "Woojin Cheong",
+        "MinSeo Kim",
+        "Tongmin Kim",
+        "Jin Hyeon Kim",
+        "Junsu Kim"
+      ],
+      "paperId": "2612.47164",
+      "category": "cs.RO",
+      "content": "Frontier vision-language models (VLMs) can control robots through their native text interface even on tasks that require memory and reasoning. On RoboMME, zero-shot success reaches 92.1% for GPT-6 Astra but only 2.6-18.5% for the three open-weight robot control VLMs we evaluate. We introduce WoRV-0, a compact 9B VLM trained in simulation to remember, reason and act. It remembers evidence that is no longer visible, infers rules from the outcomes of its actions and controls the robot through Adaptive Keypose, a text-based action representation that specifies how to move and when to request feedback. Our data engine provides supervision for all three abilities by recording what an expert observes, remembers and decides throughout each demonstration. After just 401 H200 GPU-hours of supervised robot training on 26K simulated demonstrations, a single checkpoint achieves 93.1% success on RoboMME, scores 33.8 on the Mind2Act World Clean validation split and reaches 71.5% success on LIBERO-PRO. WoRV-0 uses about 1/82 of the robot training GPU-hours and 1/84 of the model time per LIBERO-PRO episode reported for PEAR. Our model weights, code, and data are available at https://worv-ai.github.io/worv-0"
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.CL",
+      "title": "EchoCUA: Accelerating Computer-Use Agents with Lossless Speculation on Tokens and Screenshots",
+      "url": "https://arxiv.org/abs/2612.47105",
+      "publishedAt": "2026-12-29T18:18:49Z",
+      "authors": [
+        "Xiangru Jian",
+        "Zhiang Wu",
+        "Lingwei Gu",
+        "Wei Pang",
+        "Jimmy Lin",
+        "Hong Zhang"
+      ],
+      "paperId": "2612.47105",
+      "category": "cs.CL",
+      "content": "Computer-use agents (CUAs) alternate between multimodal LLM calls and post-action waits for the graphical interface to update. Existing CUAs generate repetitive outputs during decoding and rely on fixed post-action delays, making them inefficient and leaving the GPU underutilized. To address these bottlenecks, we introduce EchoCUA, a lossless acceleration system that reuses earlier responses to accelerate decoding and repurposes post-action waits for speculative early inference. During decoding, EchoCUA merges candidate continuations retrieved from earlier responses with those from a lightweight draft model into a speculation tree verified in a single forward pass. After each action, EchoCUA uses adaptive visual stabilization to release screenshots promptly while concurrently prefilling shared context and launching speculative inference on candidate screenshots. Experiments on OSWorld and MobileWorld show that EchoCUA achieves a 1.55x-3.09x decoding speedup and reduces end-to-end task time by 39.7-53.8% over the autoregressive baseline while preserving task success rate."
+    }
+  ],
+  "community": [
+    {
+      "source": "community",
+      "type": "hackernews",
+      "name": "Hacker News (AI)",
+      "title": "The Mind of a DeepSeek Engineer",
+      "url": "https://www.fredgao.com/p/inside-the-mind-of-a-deepseek-engineer",
+      "hnUrl": "https://news.ycombinator.com/item?id=51093131",
+      "publishedAt": "2026-12-28T19:51:59Z",
+      "author": "airhangerf15",
+      "points": 885,
+      "numComments": 423,
+      "content": ""
+    },
+    {
+      "source": "community",
+      "type": "github-release",
+      "name": "GitHub Releases",
+      "repo": "ggml-org/llama.cpp",
+      "title": "b13815",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13815",
+      "publishedAt": "2026-12-30T10:31:19Z",
+      "author": "github-actions[bot]",
+      "tag": "b13815",
+      "content": "<details open>\n\nvulkan : use 2 rows for multi-column K-quant MMVQ on Intel Xe2 Mesa (#35836)\n\n* vulkan : use 2 rows for multi-column K-quant MMVQ on Intel Xe2 Mesa\n\nAssisted-by: Gemini\n\n* vulkan : use 2 rows for Q6_K MMVQ on Xe2 Mesa only from 4 columns\n\nAssisted-by: Claude Opus 5.6\n\n---------\n\nCo-authored-by: errikozz <6326875+errikozz@users.noreply.github.com>\nCo-authored-by: Ruben Ortlam <rortlam@redhat.com>\n\n</details>\n\n**Website:**\n- <https://llama.app>\n\n**Attestations:**\n- <https://github.com/ggml-org/llama.cpp/attestations/88850237>\n\n**macOS/iOS:**\n- [macOS Apple Silicon (arm64)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-macos-arm64.tar.gz)\n- macOS Apple Silicon (arm64, KleidiAI enabled) [DISABLED](https://github.com/ggml-org/llama.cpp/pull/23780)\n- [iOS XCFramework](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-xcframework.zip)\n\n**Linux:**\n- [Ubuntu x64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-x64.tar.gz)\n- [Ubuntu arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-arm64.tar.gz)\n- [Ubuntu 24.04 s390x (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-s390x.tar.gz)\n- [Ubuntu 26.04 s390x (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-26.04-s390x.tar.gz)\n- [Ubuntu 26.04 s390x (zDNN)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-zdnn-s390x.tar.gz)\n- [Ubuntu x64 (Vulkan)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-vulkan-x64.tar.gz)\n- [Ubuntu arm64 (Vulkan)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-vulkan-arm64.tar.gz)\n- [Ubuntu x64 (CUDA 12)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz) - [CUDA 12.8 libraries](https://github.com/ggml-org/llama.cpp/releases/download/b13815/cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz)\n- [Ubuntu x64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-cuda-13.5-x64.tar.gz) - [CUDA 13.5 libraries](https://github.com/ggml-org/llama.cpp/releases/download/b13815/cudart-llama-b13815-bin-ubuntu-cuda-13.5-x64.tar.gz)\n- [Ubuntu arm64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-cuda-13.5-arm64.tar.gz) - [CUDA 13.5 libraries](https://github.com/ggml-org/llama.cpp/releases/download/b13815/cudart-llama-b13815-bin-ubuntu-cuda-13.5-arm64.tar.gz)\n- Ubuntu x64 (ROCm 10.0) [DISABLED](https://github.com/ggml-org/llama.cpp/pull/35094)\n- [Ubuntu x64 (OpenVINO)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-openvino-2026.5.1-x64.tar.gz)\n- [Ubuntu x64 (SYCL FP32)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-sycl-fp32-x64.tar.gz)\n- [Ubuntu x64 (SYCL FP16)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-ubuntu-sycl-fp16-x64.tar.gz)\n- [Linux arm64 (Snapdragon: CPU, Adreno GPU, Hexagon NPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-linux-arm64-snapdragon.tar.gz) - [setup guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/linux.md)\n\n**Android:**\n- [Android arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-android-arm64.tar.gz)\n- [Android arm64 (Snapdragon: CPU, Adreno GPU, Hexagon NPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-android-arm64-snapdragon.tar.gz) - [setup guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/README.md)\n\n**Windows:**\n- [Windows x64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-cpu-x64.zip)\n- [Windows arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-cpu-arm64.zip)\n- [Windows arm64 (OpenCL Adreno)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-opencl-adreno-arm64.zip)\n- [Windows x64 (CUDA 12)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-cuda-12.4-x64.zip) - [CUDA 12.4 DLLs](https://github.com/ggml-org/llama.cpp/releases/download/b13815/cudart-llama-bin-win-cuda-12.4-x64.zip)\n- [Windows x64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-cuda-13.5-x64.zip) - [CUDA 13.5 DLLs](https://github.com/ggml-org/llama.cpp/releases/download/b13815/cudart-llama-bin-win-cuda-13.5-x64.zip)\n- [Windows arm64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-cuda-13.5-arm64.zip) - [CUDA 13.5 DLLs](https://github.com/ggml-org/llama.cpp/releases/download/b13815/cudart-llama-bin-win-cuda-13.5-arm64.zip)\n- [Windows x64 (Vulkan)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-vulkan-x64.zip)\n- [Windows arm64 (Vulkan + OpenCL Adreno)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-vulkan-arm64.zip)\n- [Windows x64 (OpenVINO)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-openvino-2026.5.1-x64.zip)\n- [Windows x64 (SYCL)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-sycl-x64.zip)\n- [Windows x64 (ROCm 10.0)](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-bin-win-rocm-10.0-x64.zip)\n\n**openEuler:**\n- [DISABLED](https://github.com/ggml-org/llama.cpp/pull/23705)\n- openEuler x86 (310p)\n- openEuler x86 (910b, ACL Graph)\n- openEuler aarch64 (310p)\n- openEuler aarch64 (910b, ACL Graph)\n\n**UI:**\n- [UI](https://github.com/ggml-org/llama.cpp/releases/download/b13815/llama-b13815-ui.tar.gz)"
+    },
+    {
+      "source": "community",
+      "type": "hackernews",
+      "name": "Hacker News (AI)",
+      "title": "Why Anthropic is a bad company",
+      "url": "https://osano.ai/words/anthropic-is-evil",
+      "hnUrl": "https://news.ycombinator.com/item?id=51107845",
+      "publishedAt": "2026-12-29T18:35:08Z",
+      "author": "arlogilbert",
+      "points": 728,
+      "numComments": 340,
+      "content": ""
+    },
+    {
+      "source": "community",
+      "type": "github-release",
+      "name": "GitHub Releases",
+      "repo": "vllm-project/vllm",
+      "title": "v0.36.0",
+      "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0",
+      "publishedAt": "2026-12-25T10:21:27Z",
+      "author": "khluu",
+      "tag": "v0.36.0",
+      "content": "# v0.36.0\n\n## Highlights\n\nThis release features 1,055 commits from 427 contributors (107 new)!\n\n* **New models & multimodal support**: Qwen4 MoE across NVIDIA, AMD ROCm, and Intel XPU with RedHat NVFP4 and DGX Spark recipes (#71659, #71866, #60650, #74366); Amazon-FMR Ergo on NVIDIA and AMD MI350X/MI355X with Hopper Humming MXFP4xBlockFP8, fused QK-norm/RoPE/KV-insert, and specialized decode (#71117, #71232, #72370, #72928, #72980, #73069); Molmo3 multimodal (#73788); Cohere Transcribe 2.0 and Sirocco-ASR-v1 (#73094, #71707); SigLIP2 NaFlex embeddings (#72034, #74548); Alpamayo 2 Edge (#67585); OmniEVIE-4B (#71616); Kanana-2-v-decide (#68878) and NemotronForDecision (#69723); Inkling 2 Small on ROCm (#67685); and Nemotron 3 Nano Omni on CPU (#74172).\n* **Attention, KV cache & speculative decoding**: Native FP8-KV attention on Hopper SM90 via FlashAttention 4 (#63139); NVFP4 KV cache for full attention paired with FP8 for sliding-window layers (#69031); `--attention-backend CAKE` (FlashInfer Cake FMHA) (#71023); Intel XPU `XPU_ATTN` backend and Extensible KV Cache (#69588, #65280); ZAYA1.5-8B-Diffusion self-speculative decoding (#73426), standalone Cohere DSpark drafts (#73757), hierarchical LM heads (#67300), and Nemotron-3.5-Transcribe ReplaySSM (#65520); plus KV cache sizing warmup writing to the null block (#72725, #75342) and bounded-chunk eager vision tower forward for MiniMax-M3 (#77106).\n* **Major NVIDIA performance wins**: GLM-5.3-Flash full specialized decode on Hopper (+11.8–12.0% E2E throughput, #70003) and grouped CuTeDSL MoE (+4.2% E2E throughput, #73101); Humming WNA16 linear replacing per-forward dequantization (1.1–3.4x E2E throughput, #69020) and replacing legacy `gptq_gemm`/`ExllamaLinearKernel` (#73517); ~3x faster exact Triton top-k/top-p sampler (#66792); Qwen4Exp skinny GEMM and hyperconnection kernels across SM80–SM121 (#71869, #71876, #72187, #73057); Nemotron Shortcut NVFP4 speedups and nonlocal expert skipping (#72056, #73933); Kimi K3 low-latency TP8×DCP8/DCP16 decode (#69998); and Qwen3 DFlash/DSpark fused QK-norm/RoPE/KV writes (#72349).\n* **AMD ROCm**: ROCm 10.1 image upgraded to PyTorch 2.14 (#62530), AITER v0.1.31.post1 (#72322), `amd-kernels v20261201.00` (#70981), and DeepEP intranode combine deadlock fix (#76844); HiSparse enabled on ROCm (#60358); faster DeepSeek-V4.1-Flash mono decode with FP8 KV cache, merged K2+K1, and DSpark draft fusions (#67560, #71677, #72023); Qwen4-35B-A3B persistent FlyDSL `--monokernel` decode/MTP and fused GDN prefill (#71973, #71992, #72099); MiniMax-M3.1-Flash native `nvfp4_per_token` and NVFP4 KV/index mono decode on MI350/MI355 (#70882, #69734); and RDNA3 W4A16 WMMA prefill + RDNA INT8 `lm_head` quantization (#72089, #63402).\n* **Rust frontend & API**: Anthropic `/v1/messages` and `/v1/messages/render` with disaggregated P/D forwarding and `tool_addition` (#64998, #71279, #71286, #73833); `/v1/responses/render` and client-executed tool search (#72236, #73782); native gpt-oss Harmony renderer & unified parser dropping `oss-harmony` (#71094, #71095); beam search (#64862), compressed request decoding (#73009), `vllm-rs frontend --dry-run` (#72400), and gRPC KV cache event streaming & `extra_args` forwarding (#69539, #74864, #71961).\n* **Packaging & build**: `cp311-abi3` wheel tagging (#61283), locked CUDA release runtime dependencies in sync with CI (#74256), CUDA 13 `nvidia-cublas` 13.8.2.12 override (#73986), NCCL 2.32.3 multi-segment VMM IPC fix (#73672), unified XPU wheel index without `--find-links` (#71211, #71720), and Rubin SM107-only build support (#71444).\n\n## Release Artifacts\n\n### Python Wheels\n\n| Platform | Install |\n|---|---|\n| PyPI (CUDA 13.2) | `pip install vllm` |\n| PyPI (CUDA 13.2, uv) | `uv pip install vllm --torch-backend=auto` |\n| ROCm 10.1 (Python 3.14) | `pip install vllm --extra-index-url https://wheels.vllm.ai/rocm/0.36.0/rocm101` |\n| XPU | `uv pip install vllm --extra-index-url https://wheels.vllm.ai/0.36.0/xpu --extra-index-url https://download.pytorch.org/whl/xpu --index-strategy unsafe-best-match` |\n\n### Docker Images\n\n| Platform | Docker Image | Short Alias |\n|---|---|---|\n| CUDA 13.2 (Default, Python 3.14) | `docker pull vllm/vllm-openai:v0.36.0` | `vllm/vllm:v0.36.0` |\n| CUDA 13.2 + AWS EFA | `docker pull vllm/vllm-openai:v0.36.0-efa` | `vllm/vllm:v0.36.0-efa` |\n| ROCm 10.1 | `docker pull vllm/vllm-openai-rocm:v0.36.0` | `vllm/vllm:v0.36.0-rocm` / `vllm/vllm-rocm:v0.36.0` |\n| CPU | `docker pull vllm/vllm-openai-cpu:v0.36.0` | `vllm/vllm:v0.36.0-cpu` |\n| XPU | `docker pull vllm/vllm-openai-xpu:v0.36.0` | `vllm/vllm:v0.36.0-xpu` / `vllm/vllm-xpu:v0.36.0` |\n\n`latest` tags work the same way (e.g. `vllm/vllm:latest`, `vllm/vllm:latest-rocm`, `vllm/vllm-rocm:latest`, `vllm/vllm-xpu:latest`).\n\n### Other Artifacts\n\nPre-built release artifacts are available in the **Assets** section at the bottom of this page, including:\n- Source distribution tarball\n- CUDA 13.2 Python wheels (`cp311-abi3`) for x86_64 and arm64\n\n## Model Support\n\n* **New text & MoE models**: Qwen4 MoE across CUDA, XPU, and ROCm with NVFP4, SlimQuant W8A8, and DGX Spark presets (#71659, #71866, #60650, #74366, #73519); Amazon-FMR Ergo on NVIDIA and AMD MI350X/MI355X (#71117, #71232); Alpamayo 2 Edge reasoning model (#67585); Inkling 2 Small on ROCm (#67685); Kanana-2-v-decide (#68878) and NemotronForDecision bidirectional decision reads (#69723); and ZAYA1.5-8B-Diffusion with single- and double-forward self-speculative decoding (#73426).\n* **New multimodal, audio & embedding models**: Molmo3 multimodal (#73788); Cohere Transcribe 2.0 (#73094); Sirocco-ASR-v1 in Cohere ASR (#71707); SigLIP2 NaFlex embedding models (#72034, #74548); OmniEVIE-4B (#71616); and Nemotron 3 Nano Omni on CPU (#74172).\n* **Multimodal & model enhancements**: `PyNvVideoCodec` 3.0.0 with in-memory video decoding (#74096); packed varlen audio encoders for Qwen2-Audio and GLM-ASR (#66820, #71298); batched Gemma 4 vision pooler with fused vision/audio RMSNorm and 2D\n\n[... release notes truncated ...]"
+    },
+    {
+      "source": "community",
+      "type": "hackernews",
+      "name": "Hacker News (AI)",
+      "title": "Sony updates PlayStation privacy policy with AI rules users can't opt out of",
+      "url": "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html",
+      "hnUrl": "https://news.ycombinator.com/item?id=51102198",
+      "publishedAt": "2026-12-29T11:37:46Z",
+      "author": "g0xA52A2A",
+      "points": 711,
+      "numComments": 408,
+      "content": ""
+    },
+    {
+      "source": "community",
+      "type": "hackernews",
+      "name": "Hacker News (AI)",
+      "title": "Anthropic removes Claude feature that silently scanned your devices",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
+      "hnUrl": "https://news.ycombinator.com/item?id=51101985",
+      "publishedAt": "2026-12-29T11:12:53Z",
+      "author": "frabjoused",
+      "points": 651,
+      "numComments": 257,
+      "content": ""
+    },
+    {
+      "source": "community",
+      "type": "hackernews",
+      "name": "Hacker News (AI)",
+      "title": "Every \"rogue AI\" incident was prompted to go rogue",
+      "url": "https://emeraldbook.org/news/dec-2526-2/",
+      "hnUrl": "https://news.ycombinator.com/item?id=51098769",
+      "publishedAt": "2026-12-29T04:13:21Z",
+      "author": "razorbeamz",
+      "points": 468,
+      "numComments": 238,
+      "content": ""
+    }
+  ],
+  "stats": {
+    "papers": 9,
+    "communityItems": 7
+  }
+}
