@@ -4,8 +4,8 @@
 // Follow Builders — Prepare Digest
 // ============================================================================
 // Gathers everything the LLM needs to produce a digest:
-// - Fetches the central feeds (tweets + podcasts + blogs + papers/community)
-// - Fetches the latest prompts from GitHub
+// - Fetches the feeds from the feed repo (tweets + podcasts + blogs + papers/community)
+// - Fetches the latest prompts from the same repo
 // - Reads the user's config (language, delivery method)
 // - Outputs a single JSON blob to stdout
 //
@@ -26,12 +26,16 @@ import { homedir } from 'os';
 const USER_DIR = join(homedir(), '.follow-builders');
 const CONFIG_PATH = join(USER_DIR, 'config.json');
 
-const FEED_X_URL = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/feed-x.json';
-const FEED_PODCASTS_URL = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/feed-podcasts.json';
-const FEED_BLOGS_URL = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/feed-blogs.json';
-const FEED_EXTRA_URL = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/feed-extra.json';
+// Feeds and prompts are read from this fork, whose GitHub Actions regenerate
+// them daily. Point FEED_REPO back at 'zarazhangrui/follow-builders' to consume
+// the upstream feeds instead (the papers/community feed only exists here).
+const FEED_REPO = 'Gabbie01/follow-builders';
+const FEED_X_URL = `https://raw.githubusercontent.com/${FEED_REPO}/main/feed-x.json`;
+const FEED_PODCASTS_URL = `https://raw.githubusercontent.com/${FEED_REPO}/main/feed-podcasts.json`;
+const FEED_BLOGS_URL = `https://raw.githubusercontent.com/${FEED_REPO}/main/feed-blogs.json`;
+const FEED_EXTRA_URL = `https://raw.githubusercontent.com/${FEED_REPO}/main/feed-extra.json`;
 
-const PROMPTS_BASE = 'https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/prompts';
+const PROMPTS_BASE = `https://raw.githubusercontent.com/${FEED_REPO}/main/prompts`;
 const PROMPT_FILES = [
   'summarize-podcast.md',
   'summarize-tweets.md',
@@ -103,7 +107,7 @@ async function main() {
   if (!feedExtra) {
     if (extra.status === 404) {
       notes.push(
-        'Papers/community feed (feed-extra.json) is not published on the central repo yet — skip the PAPERS and COMMUNITY sections.'
+        'Papers/community feed (feed-extra.json) is not published on the feed repo yet — skip the PAPERS and COMMUNITY sections.'
       );
     } else {
       errors.push(

@@ -6,6 +6,8 @@
 
 **理念：** 追踪那些真正在做产品、有独立见解的人，而非只会搬运信息的网红。
 
+> **Fork：** 本仓库是 [Gabbie01/follow-builders](https://github.com/Gabbie01/follow-builders)，fork 自 [zarazhangrui/follow-builders](https://github.com/zarazhangrui/follow-builders)，新增论文与社区两类 feed、6 个官方博客，以及按源配置的回看窗口。
+
 ## 你会得到什么
 
 每日或每周推送到你常用的通讯工具（Telegram、Discord、WhatsApp 等），包含：
@@ -111,26 +113,28 @@ Skill 使用纯文本 prompt 文件来控制内容的摘要方式。你可以通
 clawhub install follow-builders
 
 # 或手动安装
-git clone https://github.com/zarazhangrui/follow-builders.git ~/skills/follow-builders
+git clone https://github.com/Gabbie01/follow-builders.git ~/skills/follow-builders
 cd ~/skills/follow-builders/scripts && npm install
 ```
 
 ### Claude Code
 ```bash
-git clone https://github.com/zarazhangrui/follow-builders.git ~/.claude/skills/follow-builders
+git clone https://github.com/Gabbie01/follow-builders.git ~/.claude/skills/follow-builders
 cd ~/.claude/skills/follow-builders/scripts && npm install
 ```
 
 ## 系统要求
 
 - 一个 AI agent（OpenClaw、Claude Code 或类似工具）
-- 网络连接（用于获取中心化 feed）
+- 网络连接（用于获取 feed）
 
-仅此而已。不需要任何 API key。所有内容（博客文章 + YouTube 字幕 + X/Twitter 帖子 + 论文摘要 + 社区信号）由中心化服务每日抓取更新。
+仅此而已。**读取**已发布的 feed 不需要任何 API key。所有内容（博客文章 + YouTube 字幕 + X/Twitter 帖子 + 论文摘要 + 社区信号）由本仓库的 GitHub Actions 每日抓取更新。
+
+> **在本 fork 中自己生成 feed** 需要两个 GitHub Actions secrets：`X_BEARER_TOKEN`（X API v2 的 App-only Bearer Token，来自 developer.x.com）与 `POD2TXT_API_KEY`（来自 pod2txt.vercel.app）。缺任意一个，定时的 `all` 模式会在写任何文件之前直接退出；`blogs-only`、`papers-only`、`community-only`、`extra-only` 四种模式不需要任何 key，可在 Actions 页面手动触发。
 
 ## 工作原理
 
-1. 中心化 feed 每日更新，抓取所有信息源的最新内容（博客文章通过 RSS/网页抓取，YouTube 字幕通过 Supadata，X/Twitter 通过官方 API，论文通过 arXiv API 与 Hugging Face Daily Papers API，社区信号通过 Hacker News Algolia API 与 GitHub REST API）
+1. 本仓库的 GitHub Actions 每日更新 feed，抓取所有信息源的最新内容（博客文章通过 RSS/网页抓取，YouTube 字幕通过 pod2txt，X/Twitter 通过官方 API，论文通过 arXiv API 与 Hugging Face Daily Papers API，社区信号通过 Hacker News Algolia API 与 GitHub REST API）
 2. 你的 agent 获取 feed——一次 HTTP 请求，不需要 API key
 3. 你的 agent 根据你的偏好将原始内容重新混编为易消化的摘要
 4. 摘要推送到你的通讯工具（或直接在聊天中显示）

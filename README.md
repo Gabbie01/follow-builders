@@ -9,6 +9,10 @@ what they're saying.
 **Philosophy:** Follow people who build products and have original opinions, not
 influencers who regurgitate information.
 
+> **Fork:** this is [Gabbie01/follow-builders](https://github.com/Gabbie01/follow-builders),
+> a fork of [zarazhangrui/follow-builders](https://github.com/zarazhangrui/follow-builders)
+> that adds paper + community feeds, six more blogs and per-source lookback windows.
+
 ## What You Get
 
 A daily or weekly digest delivered to your preferred messaging app (Telegram, Discord,
@@ -128,28 +132,35 @@ These are plain English instructions, not code. Changes take effect on the next 
 clawhub install follow-builders
 
 # Or manually
-git clone https://github.com/zarazhangrui/follow-builders.git ~/skills/follow-builders
+git clone https://github.com/Gabbie01/follow-builders.git ~/skills/follow-builders
 cd ~/skills/follow-builders/scripts && npm install
 ```
 
 ### Claude Code
 ```bash
-git clone https://github.com/zarazhangrui/follow-builders.git ~/.claude/skills/follow-builders
+git clone https://github.com/Gabbie01/follow-builders.git ~/.claude/skills/follow-builders
 cd ~/.claude/skills/follow-builders/scripts && npm install
 ```
 
 ## Requirements
 
 - An AI agent (OpenClaw, Claude Code, or similar)
-- Internet connection (to fetch the central feed)
+- Internet connection (to fetch the feed)
 
-That's it. No API keys needed. All content (blog articles + YouTube transcripts + X/Twitter posts
-+ paper abstracts + community signals) is fetched centrally and updated daily.
+That's it. No API keys needed to *read* a published feed. All content (blog articles + YouTube
+transcripts + X/Twitter posts + paper abstracts + community signals) is fetched by this repo's
+GitHub Actions and updated daily.
+
+> **Generating the feeds in this fork** does need two GitHub Actions secrets:
+> `X_BEARER_TOKEN` (an X API v2 app-only bearer token from developer.x.com) and
+> `POD2TXT_API_KEY` (from pod2txt.vercel.app). The scheduled `all` run aborts before writing
+> anything if either is missing; the `blogs-only`, `papers-only`, `community-only` and
+> `extra-only` modes need no keys and can be triggered manually from the Actions tab.
 
 ## How It Works
 
-1. A central feed is updated daily with the latest content from all sources
-   (blog articles via RSS/web scraping, YouTube transcripts via Supadata, X/Twitter via
+1. This repo's GitHub Actions update the feeds daily with the latest content from all sources
+   (blog articles via RSS/web scraping, YouTube transcripts via pod2txt, X/Twitter via
    official API, papers via the arXiv API and the Hugging Face Daily Papers API, community
    signals via the Hacker News Algolia API and the GitHub REST API)
 2. Your agent fetches the feed — one HTTP request, no API keys
