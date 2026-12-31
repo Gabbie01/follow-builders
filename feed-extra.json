@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:38:14.933Z",
+  "generatedAt": "2026-12-31T03:42:37.890Z",
   "lookbackHours": {
     "papers": 96,
     "community": 48
@@ -8,171 +8,161 @@
     {
       "source": "paper",
       "name": "arXiv cs.AI",
-      "title": "Federated Multimodal Learning for Multilabel Thoracic Disease Classification with LLaVA-Med",
-      "url": "https://arxiv.org/abs/2612.47157",
-      "publishedAt": "2026-12-29T18:48:09Z",
+      "title": "From $\\mathcal{A}$ to $(\\mathcal{A} \\mid \\boldsymbol{s})$: State-Conditioned Optimization Algorithm Design with Large Language Models",
+      "url": "https://arxiv.org/abs/2612.47763",
+      "publishedAt": "2026-12-30T05:04:38Z",
       "authors": [
-        "Deepti Gupta",
-        "Lulu Xie",
-        "Akshay Mhatre",
-        "Noujoud Nader",
-        "Lavanya Elluria",
-        "Jia Zou"
+        "Hao Guo",
+        "Wenjie Qiu",
+        "Yue-Jiao Gong",
+        "Jianfeng Wang",
+        "Qingfu Zhang"
       ],
-      "paperId": "2612.47157",
-      "category": "cs.LG",
-      "content": "Automated multilabel thoracic disease classification has substantial clinical value, yet multimodal data and patient privacy constraints complicate AI deployment. We present a federated multimodal learning framework for classifying 14 thoracic conditions using chest X-rays, free-text radiology reports, and structured patient metadata from MIMIC-CXR-JPG, MIMIC-CXR, and MIMIC-IV. We systematically benchmark two embedding pipelines across seven federated aggregation strategies (FedAvg, SCAFFOLD, FedProx, FedNova, FedAdam, FedYogi, and FedAdagrad): a baseline combining independent unimodal encoders (DenseNet-121 and BioBERT) and a medical vision-language model (LLaVA-Med) for joint image-text encoding. Both pipelines use frozen encoders and federated training of lightweight classification heads, keeping patient data local. Experiments under subject-wise client partitions demonstrate that joint vision-language representations consistently outperform independent unimodal features across federated settings. FedAvg achieves the best performance with LLaVA-Med (98.53% micro F1, 97.63% macro F1, and 98.68% AUROC), while SCAFFOLD achieves the best baseline performance (94.15% micro F1, 90.20% macro F1, and 89.26% AUROC). These findings demonstrate the effectiveness of domain-specific joint vision-language representations for privacy-conscious, report-informed federated multilabel thoracic disease classification."
-    },
-    {
-      "source": "paper",
-      "name": "arXiv cs.CL",
-      "title": "Extraction of Adverse Drug Events Using Knowledge-enhanced Transformer-based Models",
-      "url": "https://arxiv.org/abs/2612.47103",
-      "publishedAt": "2026-12-29T18:18:09Z",
-      "authors": [
-        "Yu Geng",
-        "Li Liu",
-        "William K. Cheung"
-      ],
-      "paperId": "2612.47103",
-      "category": "cs.CL",
-      "content": "Adverse drug events (ADEs) pose a significant challenge to patient safety and call for advanced methods to identify and extract them from clinical notes. We investigate two innovative approaches to improving ADE extraction. The first uses biomedical knowledge graphs to guide model training through embedding space mapping. The second uses GPT to augment the training data and thereby distill knowledge from a large language model (LLM). Extensive experiments on the 2018 n2c2 dataset demonstrate that both approaches improve ADE detection while maintaining or improving model efficiency. Our findings suggest that integrating external knowledge and using LLMs for data augmentation can significantly improve both the accuracy and the memory efficiency of ADE extraction."
-    },
-    {
-      "source": "paper",
-      "name": "arXiv cs.LG",
-      "title": "Which Interventions Leave the Training Set? Guidance and Composition in Exact Conditional Flow Matching",
-      "url": "https://arxiv.org/abs/2612.47173",
-      "publishedAt": "2026-12-29T18:54:34Z",
-      "authors": [
-        "Khoi Tran",
-        "Minh-Khang Tran",
-        "Minh-Hieu Duong"
-      ],
-      "paperId": "2612.47173",
-      "category": "cs.LG",
-      "content": "For a finite training set, the exact field of conditional flow matching, which networks approximate, memorises: its deterministic flow returns training examples almost surely. Which modifications of this field, by label noise, classifier-free guidance or compositional generation, move its endpoints off the training set? If every combined field gives all training examples positive weight, as under Gaussian label noise, then fixed positive mixtures and fixed affine combinations of two fields, guidance included, only change how often each example is returned; if a trained sampler copies less under them, the endpoint law of the exact flow does not account for it. Leaving the training set at constant coefficients then takes three or more fields, some subtracted. The conjunction of two conditions averages their fields and subtracts the unconditional one. If they favour one example each with log-odds $2B$, and no third example is as near to the midpoint of the two, it ends at this midpoint, a blend, with positive probability exactly when the guidance weight exceeds $1/\\sinh^2B$. Without label noise, two classes that share no example can blend at every nonnegative weight; for guidance at one class this is open. Our standard velocity networks trained in at most two dimensions with label noise do not reproduce the threshold, and whether deployed compositional samplers reach blends is open."
-    },
-    {
-      "source": "paper",
-      "name": "Hugging Face Daily Papers",
-      "title": "HandCrafter: Monocular 3D Hand Motion Reconstruction with Multi-View Video Diffusion Priors",
-      "url": "https://huggingface.co/papers/2612.45443",
-      "publishedAt": "2026-12-30T00:00:00.000Z",
-      "authors": [
-        "Zimu Zhang",
-        "Chenghong Li",
-        "Ziming Quan",
-        "Lingwei Dang",
-        "Wei Min",
-        "Yebin Liu"
-      ],
-      "paperId": "2612.45443",
-      "category": "",
-      "upvotes": 32,
-      "githubRepo": "",
-      "content": "Monocular 3D hand motion reconstruction remains challenging in hand-object interaction videos due to persistent occlusions and the resulting spatial ambiguity. We present HandCrafter, a generative multi-view framework that reconstructs 3D hand motion by synthesizing complementary viewpoints from a single monocular video. We first leverage an off-the-shelf geometry foundation model to warp the input video into novel viewpoints, producing incomplete but spatially aligned conditions that are subsequently completed by an adapted video diffusion model. Hand motion is then recovered from the resulting multi-view diffusion representations. Instead of relying on hand detection and cropping, our estimator uses sparse 2D joint anchors for spatial localization and decodes unified MANO parameters from cross-view diffusion representations, enabling crop-free 3D hand motion reconstruction. To mitigate the scarcity of multi-view HOI data, we further mix limited multi-view data with scalable monocular supervision, enabling cross-view and temporal modeling to benefit from a broader training distribution. Extensive experiments demonstrate superior performance under severe occlusions and strong generalization across diverse in-the-wild HOI scenarios."
-    },
-    {
-      "source": "paper",
-      "name": "arXiv cs.AI",
-      "title": "Trojan Workers in Decentralized LLM Inference",
-      "url": "https://arxiv.org/abs/2612.47153",
-      "publishedAt": "2026-12-29T18:47:22Z",
-      "authors": [
-        "Niccolò Ronchetti"
-      ],
-      "paperId": "2612.47153",
-      "category": "cs.LG",
-      "content": "Decentralized AI worms such as Akvan shard an open-weight large language model (LLM) across compromised edge and IoT devices to generate exploits without a central server or kill switch. Because the weights are public, a defender can join the swarm with a honeypot (Trojan) worker hosting one interior layer to quietly sabotage generated code. Prior work assumes peer-to-peer activation monitors easily catch fake workers. We test whether a Trojan worker can evade those monitors and still achieve defensive disruption. We run an exact local simulation of layer-sharded inference on two open-weight models (Ministral-3-8B and Qwen3-4B) and evaluate generated Python programs in an isolated unit-test sandbox. Our stealthy Trojan worker estimates the next token from its single layer's hidden state alone, then nudges activations strictly along directions typical of normal runs and within normal magnitude bounds. Our single-layer Trojan strategy succeeds at both evading statistical anomaly monitors and altering generated code. Aligning edits with normal activation directions drops per-token detection AUROC from near-perfect on random or norm-matched noise down to near-chance, avoiding rollback alarms so most tokens still flow through the Trojan worker. These stealthy edits alter generated Python programs on roughly half to over two-thirds of affected tasks and break working solutions, though aggregate pass@1 stays flat on compact 4B-8B models because breaking working programs is offset by flipping failing outputs into passing. Overall, single-layer monitor evasion with active output perturbation is achievable in layer-sharded swarms, leaving net functional sabotage to be tested on larger models or with coordinated multi-layer workers."
-    },
-    {
-      "source": "paper",
-      "name": "arXiv cs.CL",
-      "title": "Synthetic Corpus Callosum: Generative Affine Relays Beyond Plato's Key and the Rank of the World Conjecture",
-      "url": "https://arxiv.org/abs/2612.47086",
-      "publishedAt": "2026-12-29T18:10:01Z",
-      "authors": [
-        "Zida Liang",
-        "Wencai Ye",
-        "Wenjin Wu",
-        "Peng Jiang"
-      ],
-      "paperId": "2612.47086",
-      "category": "cs.LG",
-      "content": "Most interpretability methods inspect language models through collections of local probes or single-behavior interventions, making it difficult to study how a model's entire latent space supports ongoing computation. We introduce Synthetic Corpus Callosum, a generative affine relay that connects the early layers of one frozen language model to the upper layers of another through a single static affine map $z_t = Wx_t + b$. Using strictly causal cross-tokenizer alignment and full-vocabulary output KL distillation through the frozen reader, we bridge frozen models across distinct families, tokenizers, attention architectures, and scales up to 31B parameters without updating either backbone. Unlike prior stitches limited to perplexity or multiple-choice scoring, our relays generate autonomously at near-native quality on demanding reasoning benchmarks -- reaching 82.2% on GSM8K at 30B scale and 75.8% on MATH-500 across scales via pure distillation, while matching the 31B donor's single-order likelihood accuracy on GPQA Diamond (42.9%) -- and generalize zero-shot across languages and visual inputs. This framework contains Plato's Key as a single-position special case, redirecting factual recall zero-shot without swap supervision. Treating $W$ as a direct causal instrument reveals that end-to-end re-embedding through a rank-64 bottleneck (2.5% of 2,560 hidden width) already reaches 66.4% SQuAD and 58.6% GSM8K on matched within-family splits. Together with directional and task-stratified rank analyses, this motivates the Rank of the World conjecture: even if the shared Platonic representation of world structure is intrinsically nonlinear, it can be linearly embedded into a compact, task-stratified linear ambient subspace transferable across models."
-    },
-    {
-      "source": "paper",
-      "name": "arXiv cs.LG",
-      "title": "Towards a Universal Sequence Embedding: A Multi-Domain, Multi-Task Benchmark for Self-Supervised Methods",
-      "url": "https://arxiv.org/abs/2612.47169",
-      "publishedAt": "2026-12-29T18:53:31Z",
-      "authors": [
-        "Egor Surkov",
-        "Andrey Savochkin",
-        "Grigorii Gulii",
-        "Konstantin Sozykin",
-        "Dmitry Osin",
-        "Albert Bogdanov",
-        "Aleksei Shestov",
-        "Artem Sakhno"
-      ],
-      "paperId": "2612.47169",
-      "category": "cs.LG",
-      "content": "Self-supervised learning (SSL) aims to learn reusable representations. However, existing benchmarks, particularly for event-sequence data, provide limited evidence of how effectively the same pretrained encoder can serve multiple downstream tasks. The focus on individual domains also limits comparisons of SSL objectives across different types of sequential data. We introduce a benchmark spanning 12 datasets, four domains, and 42 dataset-task settings. Using this benchmark, we evaluate seven SSL methods alongside two types of non-pretrained baselines, using one multi-objective hyperparameter search per SSL method and dataset. This comprehensive evaluation enables a detailed analysis of how learned representations transfer across tasks and how SSL models can be selected. We find that neither the SSL loss nor the evaluated label-free metrics enable reliable selection of the best checkpoint along the pretraining trajectory. An encoder selected for one downstream task does not consistently perform best on others. We therefore investigate whether combining representations selected for different tasks can improve their cross-task utility. For some encoder pairs, a single fusion procedure yields higher mean scores than both encoders on all four tasks without exceeding the dimensionality of the larger input embedding."
-    },
-    {
-      "source": "paper",
-      "name": "Hugging Face Daily Papers",
-      "title": "HyperCLOVA X OMNI: Orchestrating Helpful and Reliable Agents for Real-World Services",
-      "url": "https://huggingface.co/papers/2612.43893",
-      "publishedAt": "2026-12-30T00:00:00.000Z",
-      "authors": [
-        "NAVER CLOUD HyperCLOVA X Team"
-      ],
-      "paperId": "2612.43893",
-      "category": "",
-      "upvotes": 30,
-      "githubRepo": "",
-      "content": "We present HyperCLOVA X OMNI, a multimodal model built to work as an agent on real-world services. It takes text, images, video, and audio, replies with text and tool calls, and is built to be useful, affordable, and controllable. On K-OnlineWebArena, our internal web agent benchmark of 692 tasks on 24 live Korean sites, it completes 88.3% in a vision-based mode, within 3.9 points of the best commercial API model we compare. Its efficient mixture-of-experts architecture and vision-based input keep one task at 0.46 US cents at the GPU rental price, the lowest of six measured models. Among open models of a similar class, it scores highest on 10 of 12 Korean and 6 of 10 tool-use benchmarks. We believe an agent on services that people share must keep to the line its operator sets. Our companion benchmark shows that a policy in the prompt is not enough for any of ten models, so we build this control into the running system and its harness: with the facts of a request stated first, HyperCLOVA X OMNI follows the policy in 47.2% of episodes, up from 34.4%. Our harness lets it head a team of workers for industry needs, from long-video summarization to multi-drone search. A compact edge model, HyperCLOVA X OMNI Edge, has the best average among small open models on spatial and embodied perception, and its variant HyperCLOVA X OMNI Edge Decisions returns a decision without writing text, several times faster. We report what scores do not show: (1) using in-context examples has to be trained; (2) long inputs are better searched than read; (3) once a model can ground, grounding scores stop predicting task completion. Our training optimizations are contributed to open-source projects, and twelve of the benchmarks are ours. HyperCLOVA X OMNI will be available in NAVER services and across the businesses of NAVER CLOUD. We hope these lessons help the field build agents that real services can rely on."
-    },
-    {
-      "source": "paper",
-      "name": "arXiv cs.AI",
-      "title": "PixelWorld: Physically Consistent Video Generation with Pixel Programming",
-      "url": "https://arxiv.org/abs/2612.47147",
-      "publishedAt": "2026-12-29T18:44:12Z",
-      "authors": [
-        "Siyuan Ma",
-        "Ruotian Peng",
-        "Yuntian Wang",
-        "YuAn Wang",
-        "Yu Qi",
-        "Wenqian Zhang",
-        "Feiyang Liu",
-        "Cheng Ye"
-      ],
-      "paperId": "2612.47147",
+      "paperId": "2612.47763",
       "category": "cs.AI",
-      "content": "Video generators produce visually realistic videos, yet still struggle with physical consistency. To better model physics, recent hybrid approaches decouple 3D simulation from diffusion rendering, but 3D scene construction can distort geometry or materials and downstream diffusion can still alter the prescribed motion. We observe that LLMs can write code not only to model a scene and its physical dynamics, but also to directly output the resulting RGB frames. Building on this observation, we introduce PixelWorld, a simple, training-free framework for pixel programming, in which an LLM writes and executes Python code to compute scene dynamics and output raw RGB frames directly, without external physics engines, 3D renderers, or diffusion models. Across 9 benchmarks covering physical video, embodied video, and image tasks, PixelWorld with GPT-6.3-Astra outperforms all compared diffusion and hybrid baselines on primary metrics. Evaluating 14 LLMs on the physical video tasks further shows that multiple LLM backbones broadly surpass existing video generators, while PixelWorld consistently outperforms both Blender and Blender-guided diffusion in controlled comparisons with GPT-6.2-Sol. Notably, PixelWorld can achieve lower generation costs than commercial video APIs, and with GPT-6.3-Astra still outperforms video diffusion baselines even without visual tokens. Our work establishes pixel programming as a simple, general paradigm for physical world modeling with LLMs directly in pixel space."
+      "content": "Large language models (LLMs) have reshaped automated algorithm design by evolving executable solvers for optimization. Yet most existing approaches search for an unconditional algorithm $\\mathcal{A}$ rather than a state-conditioned algorithmic policy that adapts to the evolving optimization state $\\boldsymbol{s}$. Such fixed, monolithic solvers may have limited adaptability to unfamiliar landscapes, dimensions, or tighter budgets. We introduce $\\text{Meta}^2$, a bilevel framework for co-learning a compact library of search operators and a state-conditioned algorithm design policy. This moves the LLM one level higher, from designing a single solver to evolving the algorithm design space within which the policy learns to select operators, allocate budgets, and tune parameters. Our design enables a single trained policy to tailor algorithms to individual problem instances and adapt them as the optimization state evolves, with a shared blackboard preserving search continuity across operator switches. $\\text{Meta}^2$ achieves the highest mean score among 19 methods on all test suites, including two zero-shot transfer benchmarks, while averaging $0.31$ s per task at test time. These results demonstrate the potential of state conditioning to overcome the generalization limits of static LLM-generated algorithms."
     },
     {
       "source": "paper",
       "name": "arXiv cs.CL",
-      "title": "False Witnesses: When Irrelevant Facts Change Transformer Answers",
-      "url": "https://arxiv.org/abs/2612.47085",
-      "publishedAt": "2026-12-29T18:09:46Z",
+      "title": "Per-Relation Reliability of LLM-Based Knowledge Graph Extraction: A Verification-First Study on Scientific Abstracts",
+      "url": "https://arxiv.org/abs/2612.48295",
+      "publishedAt": "2026-12-30T11:47:18Z",
       "authors": [
-        "Xianquan Yan",
-        "Kehan Liu",
-        "Hakan Akgün",
-        "Kenji Kawaguchi",
-        "Ching Hua Lee"
+        "Shandong He",
+        "Kenji Ono"
       ],
-      "paperId": "2612.47085",
-      "category": "cs.LG",
-      "content": "A true fact about the wrong entity can steer a transformer toward a wrong answer. We study this failure in a controlled two-step reasoning task that composes two independent random functions. The first maps the queried entity to an intermediate value, and the second maps this value to the final answer. An optional suggestion in the prompt proposes the intermediate value. We call a true first-step relation about another entity that matches an incorrect suggestion a false witness. Our equal-function test changes whether this relation is present while preserving every entity's correct final answer. Across 16 two-layer transformers trained from different seeds and tested halfway through training, adding a false witness raises the mean rate of following the incorrect suggestion, from 20.1% to 41.3%. Activation patching identifies the attention mechanism behind this effect. Query-key matching favors the irrelevant entity, and its value vector supplies the answer. Replacing the query alone can recover the correct answer. Models become accurate on inputs without suggestions before they learn to resist incorrect suggestions. In matched training experiments, giving each entity access to its own final answer in the first attention layer raises accuracy under incorrect suggestions from 38.3% to 98.9%. The false-witness effect also appears in 12 pretrained language models. In Qwen3-14B, one irrelevant record raises the rate of following an incorrect suggestion from 57.1% to 91.3% despite 99.5% accuracy without suggestions. Interventions in two language models show the same roles for queries and keys."
+      "paperId": "2612.48295",
+      "category": "cs.AI",
+      "content": "LLMs can extract triples for knowledge graphs, but some relation types may be less reliable than others. We extracted six relation types from 200 arXiv computer-science abstracts. One annotator checked 360 triples from 155 abstracts against the source text. Precision ranged from .45 to .75 across relations (cluster-adjusted $p=.012$). IMPROVES_OVER reached .75, while ADDRESSES_TASK reached only .45. In 60% of the errors, both entities appeared in the text, but the relation between them was not supported. Two LLM judges accepted 86-90% of triples, compared with 65% for the human annotator. Using the same labeled sample, we found that checking the three least reliable relation types covered 62% of errors while checking half the triples. These results may help prioritize human review. They are limited to one corpus and one annotator."
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.LG",
+      "title": "AirDive: Selective Corrections for Frozen Robot Policies",
+      "url": "https://arxiv.org/abs/2612.47757",
+      "publishedAt": "2026-12-30T04:58:07Z",
+      "authors": [
+        "Ziying Song",
+        "Wanshui Gan",
+        "Lei Yang",
+        "Lin Liu",
+        "Zirui Li",
+        "Zhuoran Xu",
+        "Caiyan Jia",
+        "Chen Lv"
+      ],
+      "paperId": "2612.47757",
+      "category": "cs.RO",
+      "content": "A second view or a reach toward the target can rescue a frozen robot policy on one task and disrupt it on another. Which tasks deserve help also depends on the policy, so a list fitted to one policy can decide how it compares with another. We introduce AirDive, a training-free protocol that finds where a correction helps each policy and how this choice shapes a comparison. Our idea is to run each policy with and without the correction from the same start, rank tasks by rescues minus disruptions, and score every policy under its own list, a peer's and a shared one. On LIBERO-PRO, helping $π_{0.5}$ on seven of 27 tasks raises success from 57.8% to 78.2%, above the 71.4% from helping on all 27. Its lead over OpenVLA-OFT is 23.5 points when both use OpenVLA-OFT's list and 51.2 when both use its own. The shift recurs from shared starts with new seeds. On 20 new tasks, swapping equal-length lists shifts the margin by 8.65 points on average. The motion matters too: a return home outscores a reach to the target on some tasks and trails it on others."
+    },
+    {
+      "source": "paper",
+      "name": "Hugging Face Daily Papers",
+      "title": "PreciseGen: Enabling Precise Image Generation and Editing in Unified Multimodal Models",
+      "url": "https://huggingface.co/papers/2612.47191",
+      "publishedAt": "2026-12-31T00:00:00.000Z",
+      "authors": [
+        "Yawen Luo",
+        "Nanxuan Zhao",
+        "Ziwen Chen",
+        "Difan Liu",
+        "Haitian Zheng",
+        "Krishna Kumar Singh",
+        "Yiran Xu",
+        "Tianfan Xue"
+      ],
+      "paperId": "2612.47191",
+      "category": "",
+      "upvotes": 27,
+      "githubRepo": "https://github.com/luo0207/PreciseGen",
+      "content": "Existing unified multimodal models (UMMs) struggle with fine-grained image generation and editing, such as multi-object composition and precise spatial manipulation. This limitation mainly stems from an internal capability disconnect: although the understanding tower exhibits strong visual grounding and planning, UMMs lack an effective mechanism to transfer these priors to the generation tower for precise synthesis. To bridge this gap, we propose PreciseGen, a Plan-and-Execute framework where the understanding tower constructs an explicit object-level plan of bounding box coordinates and captions to guide visual token generation. Since the generation tower struggles to directly interpret and follow textual coordinates, we introduce two coarse-to-fine designs to faithfully execute this plan. First, Region-Aware Routing Attention routes each object caption solely to visual tokens within its planned box during joint attention, enabling token-level localization. Second, since visual tokens are downsampled patches, boundary tokens mix inside and outside pixels, leaving exact box edges ambiguous under token-level routing. Boundary-Aligned RoPE therefore shifts the RoPE position indices of these boundary tokens to the box edges when attending to their corresponding object caption, injecting precise boundary information for sub-token alignment. Notably, both designs require no additional trainable parameters or modules. Furthermore, we construct PreciseGen360K, a high-quality dataset providing bounding boxes and descriptions for individual objects in generation and target objects in editing. Extensive experiments demonstrate that PreciseGen significantly boosts fine-grained visual synthesis in UMMs, paving the way for highly controllable and interactive generation systems. Code and dataset are available on our project page: https://luo0207.github.io/PreciseGen/"
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.AI",
+      "title": "SQLAct: SQL as the Action Space for Web Agents",
+      "url": "https://arxiv.org/abs/2612.47759",
+      "publishedAt": "2026-12-30T05:02:53Z",
+      "authors": [
+        "Renjie Liu",
+        "Jinkun Lin",
+        "Ding Ding",
+        "Zhuohan Gu",
+        "Jinyang Li",
+        "Michael Cafarella",
+        "Samuel Madden"
+      ],
+      "paperId": "2612.47759",
+      "category": "cs.AI",
+      "content": "LLM-based web agents carry out user tasks on websites through UI actions, code, site-specific tools, or compiled programs. However, none of these action spaces is both expressive, i.e., able to express almost any task that a website supports, and succinct, i.e., the intent of a task easily maps onto a short sequence of actions. As a result, existing agents either yield long trajectories or fail to express unseen tasks, leading to low success rates, high latency, and high cost. Our key insight is that many websites are backed by databases, so the tasks on them are representable as SQL statements. Based on this insight, we present SQLAct, a web agent paradigm whose action space is SQL. SQLAct models a website as virtual web tables through a table spec, which binds SQL operations to the actions of the website and is generated automatically by a builder agent, once for each website. At run time, the agent works in a loop whose only action is a SQL statement, and a web SQL engine executes each statement on the live website with query optimizations such as predicate pushdown, order pushdown, and incremental replay. On all 1,344 tasks of WebArena and WebChoreArena with 5 LLMs, SQLAct forms a new Pareto frontier of success rate, cost, and latency. With each model, it achieves the highest success rate on both benchmarks. Overall, SQLAct beats the strongest baselines in success rate by up to 5.2 percentage points while running 2.5x to 3x faster at as little as 1/5 of the cost. The source code is available at https://github.com/Liu-rj/SQLAct."
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.CL",
+      "title": "ShotAlign: Improving Prompt Format Robustness with Activation Steering",
+      "url": "https://arxiv.org/abs/2612.48282",
+      "publishedAt": "2026-12-30T11:38:38Z",
+      "authors": [
+        "Branislav Pecher",
+        "Jan Cegin",
+        "Robert Belanec",
+        "Simon Ostermann"
+      ],
+      "paperId": "2612.48282",
+      "category": "cs.CL",
+      "content": "Changing only the format of a prompt, such as its casing, separators or option layout, can change the accuracy of a large language model (LLM) by tens of points, even when the instruction itself stays the same. Few-shot demonstrations remove most of this spread, but at a cost of multiple demonstrations in every prompt and inference call. We propose ShotAlign, a training-free method that adds one steering vector per format to the model's hidden states at inference time, moving the hidden state of a zero-shot prompt to the few-shot state of its template. It needs only a few demonstrations and labelled questions per format, and answers each query with a single zero-shot forward pass. Across 8 open models and 10 datasets, ShotAlign cuts the median spread between the best and worst formats from 17.4 to 3.9 points on multiple-choice question answering (MCQA) and from 16.0 to 7.2 on classification, and beats calibration and steering baselines in most model-dataset combinations, at less than twice the zero-shot cost. Although the few-shot prompt still adds more accuracy, ShotAlign gives most of few-shot robustness without paying for the demonstrations in every prompt."
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.LG",
+      "title": "Predictive Energy-Based Attractors for Open-Ended Streaming Visual Memory",
+      "url": "https://arxiv.org/abs/2612.47753",
+      "publishedAt": "2026-12-30T04:51:37Z",
+      "authors": [
+        "Qing Su",
+        "Jiaxin Yuan",
+        "Shihao Ji"
+      ],
+      "paperId": "2612.47753",
+      "category": "cs.CV",
+      "content": "Long-horizon perception from monocular RGB streams requires organizing observations online into persistent, content-addressable scene memories--without 3D sensors, camera pose, segmentation masks, or a preset scene count. Existing memory mechanisms face three structural bottlenecks: (i) competitive slot models fix the slot count under zero-sum softmax, diluting co-visible scenes and preventing quiescence on unseen places; (ii) flat key-value and Hopfield stores grow linearly as $O(T)$ without scene-level grouping or explaining away shared objects across scenes; and (iii) binding distinct co-occurring landmarks into a shared representation averages retrieved features into blurred \"feature soup.\" We introduce Predictive Energy-Based Attractors (PEBA), an $O(1)$-state streaming visual memory atop frozen backbone patches. Online, PEBA infers non-exclusive scene activations via gradient-free, closed-form relaxation of a Noisy-OR Predictive Energy and spawns new scene registers when unexplained visual surprise remains high. By decoupling learned contextual place keys and foreground weights from frozen appearance values, PEBA routes memory writes across multi-facet registers by visual similarity--preventing feature soup while waking dormant memories across long excursions--and trains its lightweight adapter self-supervised across video streams. Across indoor (ScanNet, HM3D, ScanNet++), egocentric (EPIC-KITCHENS), and urban driving (KITTI) streams, diverse frozen visual backbones, and plug-and-play memory routing for SAM 2.1 and StreamVGGT, PEBA consistently improves long-horizon revisit recall and downstream tracking and 3D consistency."
+    },
+    {
+      "source": "paper",
+      "name": "Hugging Face Daily Papers",
+      "title": "DesignX: Coding and Generation for Recommendation-Based Visual Design",
+      "url": "https://huggingface.co/papers/2612.43775",
+      "publishedAt": "2026-12-30T00:00:00.000Z",
+      "authors": [
+        "Bin Xia",
+        "Jian Wang",
+        "Jiehui Huang",
+        "Wenhu Zhang",
+        "Chengyao Wang",
+        "Sitong Wu",
+        "Mingkang Zhu",
+        "Meng Chu"
+      ],
+      "paperId": "2612.43775",
+      "category": "",
+      "upvotes": 26,
+      "githubRepo": "https://github.com/Aixio-AI/DesignX",
+      "content": "Despite recent advances in AI visual generation, professional design still faces two challenges: enabling non-experts to create professional-quality designs and converting raster images into unified, editable representations of raster images, vector graphics, and text. To address these challenges, we present DesignX, a recommendation-based visual design agent that enables both professional design creation and raster image decomposition. For the visual design agent, we construct a large-scale template library covering diverse visual design categories and develop three specialized skills: a cataloging skill for organizing and continuously expanding the template library, a coarse-to-fine retrieval skill for efficiently identifying relevant templates, and a generation skill that adapts templates according to user requirements. We also introduce a preference memory that makes recommendations more personalized with each interaction. Beyond raster-only generation, we introduce a raster image decomposition framework consisting of a vision-language model (VLM), an RGBA-based diffusion transformer (DiT), and a text-attribute predictor. Specifically, we design a structured decomposition protocol that enables the VLM to parse visual design into six editable elements with positions and descriptions while directly generating code for simple vector primitives. The RGBA-based DiT extracts individual layers from VLM descriptions and completes occluded regions, while the text-attribute predictor jointly predicts typography attributes through a multi-head Transformer architecture. Furthermore, we introduce synthetic collage data augmentation to improve model robustness. Finally, we establish a comprehensive visual design benchmark spanning diverse categories to facilitate future research."
+    },
+    {
+      "source": "paper",
+      "name": "arXiv cs.CL",
+      "title": "Survivors: Coalitions, Brokers, and Double Agents in LLM Gameplay",
+      "url": "https://arxiv.org/abs/2612.48259",
+      "publishedAt": "2026-12-30T11:22:30Z",
+      "authors": [
+        "Niranjan Chebrolu",
+        "Kokil Jaidka"
+      ],
+      "paperId": "2612.48259",
+      "category": "cs.AI",
+      "content": "Language-model agents increasingly interact with one another, yet studies of multi-agent games assign roles or shared goals, leaving open which social structures agents build when coordination pays but is not required. We study 100 ten-player elimination games modeled on Survivor with Qwen3.5-27B (4-bit), in 50 matched pairs with extended reasoning disabled and enabled. Players communicate publicly and in private rooms, keep private notes, and vote until three remain. The final three voted together at every ballot in 63 games, compared with 10 under a vote-reassignment null, while only 10% of eligible votes targeted room partners against 45% under random choice. Players also leaked private target plans across rooms 607 times and acted as double agents by advocating conflicting targets across rooms in 195 agent-rounds; this duplicity was associated with higher removal odds before accounting for current-round targeting. Furthermore, enabling reasoning increased cross-room brokerage from 12% to 38% of agent-rounds. Among players who reached round 2, round-1 brokers won more often than non-brokers when reasoning was enabled (49% versus 26%), whereas both groups won at equal rates when reasoning was disabled (33%). These results show that language-model agents left to coordinate spontaneously form the cliques, brokers, and betrayals familiar from human groups, and that extended reasoning shifts which strategies prevail."
     }
   ],
   "community": [
@@ -180,13 +170,13 @@
       "source": "community",
       "type": "hackernews",
       "name": "Hacker News (AI)",
-      "title": "Mistral AI discloses breach, asks users to rotate credentials",
-      "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
-      "hnUrl": "https://news.ycombinator.com/item?id=51091536",
-      "publishedAt": "2026-12-28T18:06:20Z",
-      "author": "pluc",
-      "points": 168,
-      "numComments": 27,
+      "title": "SpaceX used Anthropic AI to train Grok",
+      "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
+      "hnUrl": "https://news.ycombinator.com/item?id=51121955",
+      "publishedAt": "2026-12-30T18:09:34Z",
+      "author": "mraniki",
+      "points": 471,
+      "numComments": 393,
       "content": ""
     },
     {
@@ -194,55 +184,54 @@
       "type": "github-release",
       "name": "GitHub Releases",
       "repo": "ggml-org/llama.cpp",
-      "title": "b13816",
-      "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13816",
-      "publishedAt": "2026-12-30T14:21:13Z",
+      "title": "b13846",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13846",
+      "publishedAt": "2026-12-31T03:35:56Z",
       "author": "github-actions[bot]",
-      "tag": "b13816",
-      "content": "<details open>\n\nHIP: classify gfx1011 as RDNA1 (#36072)\n\n</details>\n\n**Website:**\n- <https://llama.app>\n\n**Attestations:**\n- <https://github.com/ggml-org/llama.cpp/attestations/88941218>\n\n**macOS/iOS:**\n- [macOS Apple Silicon (arm64)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-macos-arm64.tar.gz)\n- macOS Apple Silicon (arm64, KleidiAI enabled) [DISABLED](https://github.com/ggml-org/llama.cpp/pull/23780)\n- [iOS XCFramework](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-xcframework.zip)\n\n**Linux:**\n- [Ubuntu x64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-x64.tar.gz)\n- [Ubuntu arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-arm64.tar.gz)\n- [Ubuntu 24.04 s390x (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-s390x.tar.gz)\n- [Ubuntu 26.04 s390x (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-26.04-s390x.tar.gz)\n- [Ubuntu 26.04 s390x (zDNN)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-zdnn-s390x.tar.gz)\n- [Ubuntu x64 (Vulkan)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-vulkan-x64.tar.gz)\n- [Ubuntu arm64 (Vulkan)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-vulkan-arm64.tar.gz)\n- [Ubuntu x64 (CUDA 12)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-cuda-12.8-x64.tar.gz) - [CUDA 12.8 libraries](https://github.com/ggml-org/llama.cpp/releases/download/b13816/cudart-llama-b13816-bin-ubuntu-cuda-12.8-x64.tar.gz)\n- [Ubuntu x64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-cuda-13.5-x64.tar.gz) - [CUDA 13.5 libraries](https://github.com/ggml-org/llama.cpp/releases/download/b13816/cudart-llama-b13816-bin-ubuntu-cuda-13.5-x64.tar.gz)\n- [Ubuntu arm64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-cuda-13.5-arm64.tar.gz) - [CUDA 13.5 libraries](https://github.com/ggml-org/llama.cpp/releases/download/b13816/cudart-llama-b13816-bin-ubuntu-cuda-13.5-arm64.tar.gz)\n- Ubuntu x64 (ROCm 10.0) [DISABLED](https://github.com/ggml-org/llama.cpp/pull/35094)\n- [Ubuntu x64 (OpenVINO)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-openvino-2026.5.1-x64.tar.gz)\n- [Ubuntu x64 (SYCL)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-sycl-x64.tar.gz)\n- [Linux arm64 (Snapdragon: CPU, Adreno GPU, Hexagon NPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-linux-arm64-snapdragon.tar.gz) - [setup guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/linux.md)\n\n**Android:**\n- [Android arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-android-arm64.tar.gz)\n- [Android arm64 (Snapdragon: CPU, Adreno GPU, Hexagon NPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-android-arm64-snapdragon.tar.gz) - [setup guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/README.md)\n\n**Windows:**\n- [Windows x64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-cpu-x64.zip)\n- [Windows arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-cpu-arm64.zip)\n- [Windows arm64 (OpenCL Adreno)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-opencl-adreno-arm64.zip)\n- [Windows x64 (CUDA 12)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-cuda-12.4-x64.zip) - [CUDA 12.4 DLLs](https://github.com/ggml-org/llama.cpp/releases/download/b13816/cudart-llama-bin-win-cuda-12.4-x64.zip)\n- [Windows x64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-cuda-13.5-x64.zip) - [CUDA 13.5 DLLs](https://github.com/ggml-org/llama.cpp/releases/download/b13816/cudart-llama-bin-win-cuda-13.5-x64.zip)\n- [Windows arm64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-cuda-13.5-arm64.zip) - [CUDA 13.5 DLLs](https://github.com/ggml-org/llama.cpp/releases/download/b13816/cudart-llama-bin-win-cuda-13.5-arm64.zip)\n- [Windows x64 (Vulkan)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-vulkan-x64.zip)\n- [Windows arm64 (Vulkan + OpenCL Adreno)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-vulkan-arm64.zip)\n- [Windows x64 (OpenVINO)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-openvino-2026.5.1-x64.zip)\n- [Windows x64 (SYCL)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-sycl-x64.zip)\n- [Windows x64 (ROCm 10.0)](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-rocm-10.0-x64.zip)\n\n**openEuler:**\n- [DISABLED](https://github.com/ggml-org/llama.cpp/pull/23705)\n- openEuler x86 (310p)\n- openEuler x86 (910b, ACL Graph)\n- openEuler aarch64 (310p)\n- openEuler aarch64 (910b, ACL Graph)\n\n**UI:**\n- [UI](https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-ui.tar.gz)"
+      "tag": "b13846",
+      "content": "<details open>\n\nsycl: rank each top_k_rows pick in its own sub-group (#35256)\n\n</details>\n\n**Website:**\n- <https://llama.app>\n\n**Attestations:**\n- <https://github.com/ggml-org/llama.cpp/attestations/89222591>\n\n**macOS/iOS:**\n- [macOS Apple Silicon (arm64)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-macos-arm64.tar.gz)\n- macOS Apple Silicon (arm64, KleidiAI enabled) [DISABLED](https://github.com/ggml-org/llama.cpp/pull/23780)\n- [iOS XCFramework](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-xcframework.zip)\n\n**Linux:**\n- [Ubuntu x64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-x64.tar.gz)\n- [Ubuntu arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-arm64.tar.gz)\n- [Ubuntu 24.04 s390x (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-s390x.tar.gz)\n- [Ubuntu 26.04 s390x (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-26.04-s390x.tar.gz)\n- [Ubuntu 26.04 s390x (zDNN)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-zdnn-s390x.tar.gz)\n- [Ubuntu x64 (Vulkan)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-vulkan-x64.tar.gz)\n- [Ubuntu arm64 (Vulkan)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-vulkan-arm64.tar.gz)\n- [Ubuntu x64 (CUDA 12)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-cuda-12.8-x64.tar.gz) - [CUDA 12.8 libraries](https://github.com/ggml-org/llama.cpp/releases/download/b13846/cudart-llama-b13846-bin-ubuntu-cuda-12.8-x64.tar.gz)\n- [Ubuntu x64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-cuda-13.5-x64.tar.gz) - [CUDA 13.5 libraries](https://github.com/ggml-org/llama.cpp/releases/download/b13846/cudart-llama-b13846-bin-ubuntu-cuda-13.5-x64.tar.gz)\n- [Ubuntu arm64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-cuda-13.5-arm64.tar.gz) - [CUDA 13.5 libraries](https://github.com/ggml-org/llama.cpp/releases/download/b13846/cudart-llama-b13846-bin-ubuntu-cuda-13.5-arm64.tar.gz)\n- Ubuntu x64 (ROCm 10.0) [DISABLED](https://github.com/ggml-org/llama.cpp/pull/35094)\n- [Ubuntu x64 (OpenVINO)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-openvino-2026.5.1-x64.tar.gz)\n- [Ubuntu x64 (SYCL)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-ubuntu-sycl-x64.tar.gz)\n- [Linux arm64 (Snapdragon: CPU, Adreno GPU, Hexagon NPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-linux-arm64-snapdragon.tar.gz) - [setup guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/linux.md)\n\n**Android:**\n- [Android arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-android-arm64.tar.gz)\n- [Android arm64 (Snapdragon: CPU, Adreno GPU, Hexagon NPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-android-arm64-snapdragon.tar.gz) - [setup guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/README.md)\n\n**Windows:**\n- [Windows x64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-cpu-x64.zip)\n- [Windows arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-cpu-arm64.zip)\n- [Windows arm64 (OpenCL Adreno)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-opencl-adreno-arm64.zip)\n- [Windows x64 (CUDA 12)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-cuda-12.4-x64.zip) - [CUDA 12.4 DLLs](https://github.com/ggml-org/llama.cpp/releases/download/b13846/cudart-llama-bin-win-cuda-12.4-x64.zip)\n- [Windows x64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-cuda-13.5-x64.zip) - [CUDA 13.5 DLLs](https://github.com/ggml-org/llama.cpp/releases/download/b13846/cudart-llama-bin-win-cuda-13.5-x64.zip)\n- [Windows arm64 (CUDA 13)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-cuda-13.5-arm64.zip) - [CUDA 13.5 DLLs](https://github.com/ggml-org/llama.cpp/releases/download/b13846/cudart-llama-bin-win-cuda-13.5-arm64.zip)\n- [Windows x64 (Vulkan)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-vulkan-x64.zip)\n- [Windows arm64 (Vulkan + OpenCL Adreno)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-vulkan-arm64.zip)\n- [Windows x64 (OpenVINO)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-openvino-2026.5.1-x64.zip)\n- [Windows x64 (SYCL)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-sycl-x64.zip)\n- [Windows x64 (ROCm 10.0)](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-bin-win-rocm-10.0-x64.zip)\n\n**openEuler:**\n- [DISABLED](https://github.com/ggml-org/llama.cpp/pull/23705)\n- openEuler x86 (310p)\n- openEuler x86 (910b, ACL Graph)\n- openEuler aarch64 (310p)\n- openEuler aarch64 (910b, ACL Graph)\n\n**UI:**\n- [UI](https://github.com/ggml-org/llama.cpp/releases/download/b13846/llama-b13846-ui.tar.gz)"
     },
     {
       "source": "community",
       "type": "hackernews",
       "name": "Hacker News (AI)",
-      "title": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
-      "url": "https://github.com/colombo-77/trapman",
-      "hnUrl": "https://news.ycombinator.com/item?id=51102137",
-      "publishedAt": "2026-12-29T11:30:35Z",
-      "author": "champike",
-      "points": 160,
-      "numComments": 44,
+      "title": "Nobody asked for this AI future",
+      "url": "https://www.natesilver.net/p/nobody-asked-for-this-ai-future",
+      "hnUrl": "https://news.ycombinator.com/item?id=51123733",
+      "publishedAt": "2026-12-30T20:14:05Z",
+      "author": "7777777phil",
+      "points": 181,
+      "numComments": 196,
       "content": ""
     },
     {
       "source": "community",
-      "type": "hackernews",
-      "name": "Hacker News (AI)",
-      "title": "AI is making everything sound the same",
-      "url": "https://thereader.mitpress.mit.edu/ai-is-making-everything-sound-the-same/",
-      "hnUrl": "https://news.ycombinator.com/item?id=51099528",
-      "publishedAt": "2026-12-29T05:47:47Z",
-      "author": "the-mitr",
-      "points": 155,
-      "numComments": 81,
-      "content": ""
+      "type": "github-release",
+      "name": "GitHub Releases",
+      "repo": "openai/openai-python",
+      "title": "v3.77.0",
+      "url": "https://github.com/openai/openai-python/releases/tag/v3.77.0",
+      "publishedAt": "2026-12-30T20:52:45Z",
+      "author": "openai-sdks[bot]",
+      "tag": "v3.77.0",
+      "content": "## [3.77.0](https://github.com/openai/openai-python/compare/v3.76.1...v3.77.0) (2026-12-29)\n\n### Compatibility notes\n\n* **Video inputs.** In stable and beta Responses requests, omit `prompt_cache_breakpoint` when you do not need it. The field remains optional, but type checkers now reject an explicit `None`.\n* **Model pagination.** On a Models page, `next_page_info()` still returns `None` for compatibility. Use `next_page_info(include_cursor=True)` to inspect the next request or `has_next_page()` to check for more results. Both clients support these methods.\n\n### Features\n\n* **Models.** List models with cursor pagination and automatic iteration. Use `after`, `limit`, and `order` to control the results. ([#4546](https://github.com/openai/openai-python/issues/4546)) ([0804861](https://github.com/openai/openai-python/commit/0804861b046b819b56c0ad619a0db4ca06c7a235))\n* **Model types.** The `AllModels` and `ResponsesModel` types now include `gpt-6.2-cyber`.\n* **Agents.** Start sessions with user, developer, and assistant messages, past function calls, and their outputs.\n* **Session errors.** Handle `api_key_spend_limit_exceeded` and `audio_input_unavailable` on agent turns.\n* **Webhooks.** Receive the session, turn, and call IDs in the new `agent.session.async_action_requested` event.\n* **Organization settings.** Retrieve and update the organization profile, service tier settings, and API key creation settings with either the synchronous or asynchronous client. ([#4551](https://github.com/openai/openai-python/issues/4551)) ([feea9da](https://github.com/openai/openai-python/commit/feea9da036222246eecef6fcdd8778c57734be6b))\n* **API keys.** Retrieve organization and project expiry policies, including the effective project limit and which policy sets it.\n* **Project access.** Read Cyber access settings, update Daybreak Blue access, and compare previous and current Daybreak settings in audit logs. Send changes to `external_key_id` in a separate request.\n* **Costs.** Use typed model-family filters and read `list_amount` for costs before discounts and incentives.\n* **Responses.** Select the Cyber access mode when counting input tokens in the stable and beta APIs.\n* **Live.** Set audio output gain, read billable video duration, and receive Instant Connect application data in `live.transport.connected` webhooks.\n\n### Chores\n\n* **api:** clarify PDF uploads and audio translation inputs ([#4583](https://github.com/openai/openai-python/issues/4583)) ([a44f21b](https://github.com/openai/openai-python/commit/a44f21b02af2982727e5fa7b58f3be820e58115c))\n* **api:** separate fresh and saved image edit examples ([#4584](https://github.com/openai/openai-python/issues/4584)) ([bf69c6d](https://github.com/openai/openai-python/commit/bf69c6d0b4cd2891da381c2caff3f16048f998b3))\n* **deps-dev:** bump the python-maintenance group with 5 updates ([#4537](https://github.com/openai/openai-python/issues/4537)) ([3e432ed](https://github.com/openai/openai-python/commit/3e432ed070623e8b2ea7e131d06b297ca0d36b73))\n* **deps:** bump actions/create-github-app-token from 3.4.0 to 3.5.0 ([#4573](https://github.com/openai/openai-python/issues/4573)) ([0474c8f](https://github.com/openai/openai-python/commit/0474c8fc18f136d0a34be627e10d9637733a651e))\n* **deps:** bump googleapis/release-please-action from 5.0.2 to 5.0.4 ([#4572](https://github.com/openai/openai-python/issues/4572)) ([20a36d6](https://github.com/openai/openai-python/commit/20a36d638384db3e4fdb7fb0fd870d06a802a6c2))\n* **deps:** bump openai/codex-action from 1.15 to 1.16 ([#4571](https://github.com/openai/openai-python/issues/4571)) ([8aa5ecc](https://github.com/openai/openai-python/commit/8aa5ecc547e5d3f563d6b22669265d17ac2541a4))\n* **deps:** bump the codeql group with 2 updates ([#4570](https://github.com/openai/openai-python/issues/4570)) ([afa7ba9](https://github.com/openai/openai-python/commit/afa7ba95353001646332e3aca6c9bcc0073951ea))\n* **deps:** bump the python-maintenance group with 4 updates ([#4569](https://github.com/openai/openai-python/issues/4569)) ([253c13a](https://github.com/openai/openai-python/commit/253c13aa809269857f2f6f9164fe005b1d9b43a8))"
     },
     {
       "source": "community",
       "type": "hackernews",
       "name": "Hacker News (AI)",
-      "title": "AI artist crash: Spotify biggest AI acts lost 68% of their listeners in 6 months",
-      "url": "https://soullessmusic.com/articles/biggest-ai-artists-december-2026",
-      "hnUrl": "https://news.ycombinator.com/item?id=51113632",
-      "publishedAt": "2026-12-30T02:47:06Z",
-      "author": "graylien",
-      "points": 102,
-      "numComments": 115,
+      "title": "Claude 5.6 now bans genealogical research?",
+      "url": "https://imgur.com/a/3YQon9a",
+      "hnUrl": "https://news.ycombinator.com/item?id=51122825",
+      "publishedAt": "2026-12-30T19:13:52Z",
+      "author": "bennydog224",
+      "points": 114,
+      "numComments": 87,
       "content": ""
     }
   ],
   "stats": {
-    "papers": 10,
+    "papers": 9,
     "communityItems": 5
   }
 }

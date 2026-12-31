@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:37:56.336Z",
+  "generatedAt": "2026-12-31T03:42:22.798Z",
   "lookbackHours": 24,
   "x": [
     {
@@ -9,15 +9,37 @@
       "bio": "achieve ambition with intentionality, intensity, integrity & insanity.\n\naffiliations:\n- @AIE\n- @smol_ai\n- @cognition\n- @temporalio\n- @latentspace",
       "tweets": [
         {
-          "id": "2138042198377803999",
-          "text": "assertion: a necessary AND sufficient condition of AGI is human-level realtime intelligence\n\ninput-blocking compacting is an antipattern and needs to die in 2027. it's an embarrassment that Codex/ClaudeCode/etc still have it to this day*\n\nslow agi is artificial intelligence but is not artificial life\n\nCoT/looping reasoning is getting more efficient every generation, but is a dead end for use by the general population and for deeply focused synchronous live cowork. SkyDive/Thinky Interaction/Gemini Live launches this month were a big swing back towards the right direction.\n\n*solved by bot/dot/duet patterns but nobody has committed to it being primary",
-          "createdAt": "2026-12-29T22:39:17.000Z",
-          "url": "https://x.com/swyx/status/2138042198377803999",
-          "likes": 74,
-          "retweets": 2,
-          "replies": 133,
+          "id": "2138456364330443216",
+          "text": "guys, Pangram has a shockingly high false positive rate. They're advertising sentence level detection!??! do you know how much entropy you need to accumulate to have a \"100%\" confidence its written by ai*?\n\ni can't believe you guys want to believe so hard that you buy that bullshit and bully this poor man into submission over a faulty** tool. Have you considered that some people write so much that AI SOUNDS LIKE THEM rather than other way around?\n\nyes, there's ways to Write Like A Human, which I have taught in my writing retreat. but many don't, and thats fine. Back the fuck off and address the actual harms done, don't nitpick messaging like a bunch of peanut gallerians.\n\n*and that's IF you know the model in advance\n\n**it's probably a good business as a16z thinks, and it may even be SOTA. but you guys are buying the marketing way way too much man",
+          "createdAt": "2026-12-31T02:05:02.000Z",
+          "url": "https://x.com/swyx/status/2138456364330443216",
+          "likes": 105,
+          "retweets": 3,
+          "replies": 46,
           "isQuote": true,
-          "quotedTweetId": "2138037099593187383"
+          "quotedTweetId": "2138409491297394762"
+        },
+        {
+          "id": "2138431656059109403",
+          "text": "track themes for the first @AIE of 2027 (https://t.co/DyS71jdVe3) have been finalized, covering:\n\n• Evals\n• Graphs\n• Security\n• Frontier AI\n• Sovereign AI\n• Context (MCP)\n• Outcome Engines\n• Verifiable Systems\n• System One models\n• Product Engineering\n• Technical Leadership\n\nCFP closes TOMORROW.\nlast min discounts for subscribers within\n\nsee you in London!",
+          "createdAt": "2026-12-31T00:26:51.000Z",
+          "url": "https://x.com/swyx/status/2138431656059109403",
+          "likes": 67,
+          "retweets": 3,
+          "replies": 40,
+          "isQuote": true,
+          "quotedTweetId": "2138224800896307510"
+        },
+        {
+          "id": "2138376846370885756",
+          "text": "@Coding_Career @AIE @Anthropic @vercel @cognition @FireworksAI_HQ @temporal on @latentspace has full slides and the talk at aie sydney https://t.co/mi7xHpHYij",
+          "createdAt": "2026-12-30T20:49:03.000Z",
+          "url": "https://x.com/swyx/status/2138376846370885756",
+          "likes": 5,
+          "retweets": 0,
+          "replies": 0,
+          "isQuote": false,
+          "quotedTweetId": null
         }
       ]
     },
@@ -28,13 +50,114 @@
       "bio": "Practical AI tutorials and interviews for busy people | Get my best AI skills and guides at https://t.co/6VAA6p81x6",
       "tweets": [
         {
-          "id": "2138261204334501980",
-          "text": "I’m up from jet lag, so here are 7 things from Japan that I wish we had more of in the US:\n\n1. Basement snack halls in malls\n\nFinding 20 different kinds of handcrafted cookies, chocolates, and snacks all on the same shopping floor will revitalize malls in the US.\n\n2. Onsen and public baths\n\nThere are few things better than soaking in a hot bath after a long day. You don't even need a natural hot spring. A great heated bath, ideally with indoor and outdoor pools (with a view!) will do. Bathing culture should be normalized here.\n\n3. More Japanese food variety\n\nI love sushi and ramen, but imagine if we had more places specializing in unagi, yakiniku, okonomiyaki, sukiyaki, and kaiseki here.\n\nI will say that in California we're spoiled by great cuisines from many countries but I wish we had more variety in Japanese food here too.\n\n4. Affordable massages\n\nIn Japan, you can find a decent full-body massage for around $30. Southeast Asia is even cheaper.\n\nOf course, you have to take labor costs into account. Maybe someone can start a robot massage cafe.\n\n5. More subways and high-speed trains\n\nYes it's possible to have good subway systems and high-speed trains between cities vs. whatever the hell the California high speed rail project is.\n\nOf all the things on this list, I'm probably the most bearish on this happening in the US. At this point, it's more realistic to bet on self-driving cars here than on good public transit.\n\n6. Cute mascots for absolutely everything\n\nBuses, subways, local shops, even bathrooms all have cute mascots. What can I say, I'm more likely to read the instructions if there's a cute anime character telling me what to do.\n\n7. Feeling safe walking around at night\n\nIt's sad I have to say this, but I feel much safer walking around at night with my family in Japan and other Asian cities than I do in San Francisco.\n\nI think many of the above are highly doable if some young entrepreneur wants to pivot from making SaaS to snacks, onsens, and more 🥹\n\nWhat would you add?",
-          "createdAt": "2026-12-30T13:09:32.000Z",
-          "url": "https://x.com/petergyang/status/2138261204334501980",
-          "likes": 25,
+          "id": "2138460521330598397",
+          "text": "I predict that the new Harry Potter on HBO will be more popular than Game of Thrones when it's all finished (and they can't screw up the ending either since it's written already).\n\nIt's also great to have an HBO show that I can watch with my kids.",
+          "createdAt": "2026-12-31T02:21:33.000Z",
+          "url": "https://x.com/petergyang/status/2138460521330598397",
+          "likes": 250,
+          "retweets": 8,
+          "replies": 10,
+          "isQuote": false,
+          "quotedTweetId": null
+        },
+        {
+          "id": "2138443332359700723",
+          "text": "For most normal people, I don't think intelligence is actually as important a model attribute as folks think. \n\nI think most people prefer an AI with good enough intelligence and an amazing personality.",
+          "createdAt": "2026-12-31T01:13:15.000Z",
+          "url": "https://x.com/petergyang/status/2138443332359700723",
+          "likes": 69,
+          "retweets": 0,
+          "replies": 42,
+          "isQuote": false,
+          "quotedTweetId": null
+        },
+        {
+          "id": "2138430200354648318",
+          "text": "Yes please https://t.co/JCT8yJerGe",
+          "createdAt": "2026-12-31T00:21:04.000Z",
+          "url": "https://x.com/petergyang/status/2138430200354648318",
+          "likes": 1,
+          "retweets": 0,
+          "replies": 0,
+          "isQuote": true,
+          "quotedTweetId": "2138376575750226227"
+        }
+      ]
+    },
+    {
+      "source": "x",
+      "name": "Madhu Guru",
+      "handle": "realmadhuguru",
+      "bio": "Sr Director, AI at Meta; Prev: Google - Led Gemini, Veo, Nano Banana.",
+      "tweets": [
+        {
+          "id": "2138414517575107061",
+          "text": "A leading indicator of AI's impact on healthcare might be the quality of questions patients bring to their doctors after researching their conditions with AI.\n\nI wonder if doctors are already noticing an increase in the depth, breadth and rigor of these conversations - esp around hard to pin down health conditions.\n\nOn appointments with two different doctors recently, I brought my AI research and they found some unexpected hypotheses plausible and appreciated the creativity of the suggested tests. Both asked me to share my detailed notes and followed up on them.\n\nGiven how early we are in AI adoption, much of its impact is probably still playing out in the earlier stages of the healthcare journey - patient research, doctor conversations and diagnostic exploration. \n\nThe scaled impact on health outcomes will take longer to measure.\n\nCurious if anyone has seen data on this or if physicians are observing this broadly in their practice.",
+          "createdAt": "2026-12-30T23:18:45.000Z",
+          "url": "https://x.com/realmadhuguru/status/2138414517575107061",
+          "likes": 5,
+          "retweets": 0,
+          "replies": 2,
+          "isQuote": false,
+          "quotedTweetId": null
+        }
+      ]
+    },
+    {
+      "source": "x",
+      "name": "Guillermo Rauch",
+      "handle": "rauchg",
+      "bio": "@vercel CEO",
+      "tweets": [
+        {
+          "id": "2138454083388518872",
+          "text": "Vercel’s got your back 🔒 https://t.co/iJljdYiky5",
+          "createdAt": "2026-12-31T01:55:58.000Z",
+          "url": "https://x.com/rauchg/status/2138454083388518872",
+          "likes": 202,
           "retweets": 2,
-          "replies": 12,
+          "replies": 13,
+          "isQuote": true,
+          "quotedTweetId": "2138453428569362532"
+        },
+        {
+          "id": "2138451554386813098",
+          "text": "Each grain of sand is a merged PR.\n2026 saw a massive acceleration.\n2027 will be even faster. https://t.co/iB97ZKO3Ls",
+          "createdAt": "2026-12-31T01:45:55.000Z",
+          "url": "https://x.com/rauchg/status/2138451554386813098",
+          "likes": 136,
+          "retweets": 3,
+          "replies": 43,
+          "isQuote": false,
+          "quotedTweetId": null
+        },
+        {
+          "id": "2138385938216800463",
+          "text": "gm https://t.co/Wiua1tSJYn",
+          "createdAt": "2026-12-30T21:25:11.000Z",
+          "url": "https://x.com/rauchg/status/2138385938216800463",
+          "likes": 1983,
+          "retweets": 6,
+          "replies": 95,
+          "isQuote": false,
+          "quotedTweetId": null
+        }
+      ]
+    },
+    {
+      "source": "x",
+      "name": "Matt Turck",
+      "handle": "mattturck",
+      "bio": "VC at @FirstMarkCap.  Host: MAD Podcast; Organizer: Data Driven NYC, Author: MAD Landscape.",
+      "tweets": [
+        {
+          "id": "2138332816811450601",
+          "text": "The self-reinforcing loop of top institutions:\n\n* Ivy league schools admit the most pre-validated kids\n\n* Top VCs pick the most legible founders\n\n* Top investment banks select the companies most likely to be acquired\n\nPre-ordained success reinforces the brand\n\nRinse &amp; repeat",
+          "createdAt": "2026-12-30T17:54:06.000Z",
+          "url": "https://x.com/mattturck/status/2138332816811450601",
+          "likes": 38,
+          "retweets": 3,
+          "replies": 11,
           "isQuote": false,
           "quotedTweetId": null
         }
@@ -47,13 +170,35 @@
       "bio": "Building https://t.co/uN1adpr1Sc YouTube: https://t.co/8xzbGWsHgY GitHub: https://t.co/KCuEaje1wd",
       "tweets": [
         {
-          "id": "2138001628666167740",
-          "text": "DoorDash does a really bad job surfacing new restaurants I can order from, so I have my Muse regularly look for restaurants in my area that I haven’t ordered from and send me new ideas in a Discovery tab.\n\nIt’s been working great https://t.co/opTTZLMljg",
-          "createdAt": "2026-12-29T19:58:05.000Z",
-          "url": "https://x.com/zarazhangrui/status/2138001628666167740",
-          "likes": 53,
+          "id": "2138455042109985173",
+          "text": "We redesigned 20+ people's website as a Christmas gift! All were done in just 48 hours https://t.co/JGlHMfD2kq",
+          "createdAt": "2026-12-31T01:59:47.000Z",
+          "url": "https://x.com/zarazhangrui/status/2138455042109985173",
+          "likes": 10,
           "retweets": 0,
-          "replies": 8,
+          "replies": 3,
+          "isQuote": true,
+          "quotedTweetId": "2138448513528979910"
+        },
+        {
+          "id": "2138401420961546547",
+          "text": "Link: https://t.co/YrV83bWo1K",
+          "createdAt": "2026-12-30T22:26:42.000Z",
+          "url": "https://x.com/zarazhangrui/status/2138401420961546547",
+          "likes": 2,
+          "retweets": 0,
+          "replies": 0,
+          "isQuote": false,
+          "quotedTweetId": null
+        },
+        {
+          "id": "2138401350375633297",
+          "text": "Made some cute printable calendars for 2027! https://t.co/GKXQEaC0iN",
+          "createdAt": "2026-12-30T22:26:26.000Z",
+          "url": "https://x.com/zarazhangrui/status/2138401350375633297",
+          "likes": 30,
+          "retweets": 3,
+          "replies": 1,
           "isQuote": false,
           "quotedTweetId": null
         }
@@ -61,18 +206,18 @@
     },
     {
       "source": "x",
-      "name": "Dan Shipper",
-      "handle": "danshipper",
-      "bio": "ceo @every | the only subscription you need to stay at the edge of AI",
+      "name": "Nikunj Kothari",
+      "handle": "nikunj",
+      "bio": "partner @fpvventures - investing in seed/A. previous: early hire @meter, @opendoor, @atlassian & others. love @shimoleejhaveri + 👦👧",
       "tweets": [
         {
-          "id": "2138273921585774879",
-          "text": "One year ago, I made a bunch of predictions for 2026 in AI. \n\nWe graded what I got right and what I got wrong:\n\n0:00 Introduction\n1:32 Dan's case for 2026 as the year of agent-native software\n9:22 AI subscriptions as the new phone data plan\n11:24 The Cursor prediction Dan got wrong\n15:49 Knowledge workers leave the terminal behind\n22:33 Proof goes viral, crashes, and becomes an Every benchmark\n30:09 The two-slice team: one pirate and one architect\n34:13 One company agent beats a personal agent for everyone\n38:54 AI creates more work, not mass unemployment\n44:06 The occasions where Dan would rather read AI writing",
-          "createdAt": "2026-12-30T14:00:04.000Z",
-          "url": "https://x.com/danshipper/status/2138273921585774879",
-          "likes": 10,
-          "retweets": 1,
-          "replies": 10,
+          "id": "2138301538154291267",
+          "text": "See you next time Udaipur. Thankful to get the chance to have the four generations together  👋 https://t.co/zbgFGA1UGT",
+          "createdAt": "2026-12-30T15:49:49.000Z",
+          "url": "https://x.com/nikunj/status/2138301538154291267",
+          "likes": 197,
+          "retweets": 0,
+          "replies": 4,
           "isQuote": false,
           "quotedTweetId": null
         }
@@ -80,7 +225,7 @@
     }
   ],
   "stats": {
-    "xBuilders": 4,
-    "totalTweets": 4
+    "xBuilders": 7,
+    "totalTweets": 15
   }
 }

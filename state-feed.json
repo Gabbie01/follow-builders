@@ -166,7 +166,22 @@
     "2138042198377803999": 1798641473790,
     "2138261204334501980": 1798641474276,
     "2138001628666167740": 1798641475423,
-    "2138273921585774879": 1798641475827
+    "2138273921585774879": 1798641475827,
+    "2138456364330443216": 1798688539328,
+    "2138431656059109403": 1798688539328,
+    "2138376846370885756": 1798688539328,
+    "2138460521330598397": 1798688539827,
+    "2138443332359700723": 1798688539827,
+    "2138430200354648318": 1798688539827,
+    "2138414517575107061": 1798688540173,
+    "2138454083388518872": 1798688540853,
+    "2138451554386813098": 1798688540853,
+    "2138385938216800463": 1798688540853,
+    "2138332816811450601": 1798688541492,
+    "2138455042109985173": 1798688541838,
+    "2138401420961546547": 1798688541838,
+    "2138401350375633297": 1798688541838,
+    "2138301538154291267": 1798688542127
   },
   "seenVideos": {
     "flightcast:01MA51MA3AWSEDE2M8QFGPVQAF": 1798093686340,
@@ -216,7 +231,21 @@
     "https://github.com/ggml-org/llama.cpp/releases/tag/b13816": 1798641494933,
     "https://github.com/colombo-77/trapman": 1798641494933,
     "https://thereader.mitpress.mit.edu/ai-is-making-everything-sound-the-same/": 1798641494933,
-    "https://soullessmusic.com/articles/biggest-ai-artists-december-2026": 1798641494933
+    "https://soullessmusic.com/articles/biggest-ai-artists-december-2026": 1798641494933,
+    "https://arxiv.org/abs/2612.47763": 1798688553060,
+    "https://arxiv.org/abs/2612.48295": 1798688553060,
+    "https://arxiv.org/abs/2612.47757": 1798688553060,
+    "https://huggingface.co/papers/2612.47191": 1798688553060,
+    "https://arxiv.org/abs/2612.47759": 1798688553060,
+    "https://arxiv.org/abs/2612.48282": 1798688553060,
+    "https://arxiv.org/abs/2612.47753": 1798688553060,
+    "https://huggingface.co/papers/2612.43775": 1798688553060,
+    "https://arxiv.org/abs/2612.48259": 1798688553060,
+    "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html": 1798688557890,
+    "https://github.com/ggml-org/llama.cpp/releases/tag/b13846": 1798688557890,
+    "https://www.natesilver.net/p/nobody-asked-for-this-ai-future": 1798688557890,
+    "https://github.com/openai/openai-python/releases/tag/v3.77.0": 1798688557890,
+    "https://imgur.com/a/3YQon9a": 1798688557890
   },
   "xUsers": {
     "karpathy": {
